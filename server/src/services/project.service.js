@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { ERROR_CODES, SOCKET_EVENTS } from '@omar/shared';
 import { Client } from '../models/Client.js';
+import { Employee } from '../models/Employee.js';
 import { Project } from '../models/Project.js';
 import { Team } from '../models/Team.js';
 import { toProject } from '../presenters/index.js';
@@ -27,6 +28,7 @@ export async function listProjects(scope, query) {
     Project.find(filter)
       .populate('client', 'name')
       .populate('assignedTeam', 'name')
+      .populate('manager', 'firstName lastName employeeCode jobTitle profileImage')
       .sort({ updatedAt: -1 })
       .skip(page.skip)
       .limit(page.limit),
@@ -39,14 +41,24 @@ export async function listProjects(scope, query) {
 }
 
 export async function getProject(scope, id) {
-  const project = await Project.findById(id).populate('client', 'name').populate('assignedTeam', 'name');
+  const project = await Project.findById(id)
+    .populate('client', 'name')
+    .populate('assignedTeam', 'name')
+    .populate('manager', 'firstName lastName employeeCode jobTitle profileImage');
   if (!project || !canSeeProject(scope, project)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
   }
   return toProject(project);
 }
 
+async function requireManager(managerId) {
+  const manager = await Employee.findById(managerId).select('_id');
+  if (!manager) throw new ApiError(404, 'Project manager not found', ERROR_CODES.NOT_FOUND);
+  return manager._id;
+}
+
 export async function createProject(actor, input) {
+  const managerId = await requireManager(input.managerId);
   if (input.assignedTeamId) {
     const team = await Team.findById(input.assignedTeamId).select('_id');
     if (!team) throw new ApiError(404, 'Team not found', ERROR_CODES.NOT_FOUND);
@@ -65,6 +77,7 @@ export async function createProject(actor, input) {
     ...(input.coordinates ? { coordinates: input.coordinates } : {}),
     serviceType: input.serviceType,
     assignedTeam: input.assignedTeamId || null,
+    manager: managerId,
     startDate: input.startDate || null,
     expectedEndDate: input.expectedEndDate || null,
     status: input.status,
@@ -91,12 +104,18 @@ export async function updateProject(scope, id, input) {
   if (!existing || !canSeeProject(scope, existing)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
   }
-  if (input.status === undefined && input.progress === undefined && input.description === undefined) {
+  if (
+    input.status === undefined
+    && input.progress === undefined
+    && input.description === undefined
+    && input.managerId === undefined
+  ) {
     throw new ApiError(400, 'No changes were provided', ERROR_CODES.VALIDATION_ERROR);
   }
   if (input.status !== undefined) existing.status = input.status;
   if (input.progress !== undefined) existing.progress = input.progress;
   if (input.description !== undefined) existing.description = input.description;
+  if (input.managerId !== undefined) existing.manager = await requireManager(input.managerId);
   await existing.save();
   publish(SOCKET_EVENTS.PROJECT_UPDATED, {
     id: String(existing._id),

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../../context/I18nContext';
 import { useAuth } from '../../hooks/useAuth';
+import { Avatar } from '../shared/Avatar';
 import { ConfirmDialog } from '../ui/Dialog';
 
 export function UserMenu() {
@@ -25,9 +26,7 @@ export function UserMenu() {
   return (
     <div className="relative">
       <button type="button" className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-100" onClick={() => setOpen((value) => !value)} aria-haspopup="menu" aria-expanded={open}>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-navy text-sm font-semibold text-white">
-          {(name || 'O').slice(0, 1).toUpperCase()}
-        </span>
+        <Avatar name={name} image={user?.employee?.profileImage} />
         <span className="hidden text-start sm:block">
           <span className="block text-sm font-semibold text-ink">{name}</span>
           <span className="block text-xs text-muted">{user ? t(`roles.${user.role}`) : ''}</span>

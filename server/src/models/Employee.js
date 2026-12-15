@@ -17,6 +17,8 @@ const employeeSchema = new mongoose.Schema(
       index: true,
     },
     profileImage: { type: String, default: null },
+    profileImageData: { type: Buffer, default: null, select: false },
+    profileImageType: { type: String, default: null, select: false },
     hireDate: { type: Date, required: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },

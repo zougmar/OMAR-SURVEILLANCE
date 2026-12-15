@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LANGUAGE_VALUES, changePasswordSchema, resolveErrorMessage } from '@omar/shared';
+import { LANGUAGE_VALUES, changePasswordSchema, formatPersonName, resolveErrorMessage } from '@omar/shared';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Avatar } from '../components/shared/Avatar';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Field, SelectInput, TextInput } from '../components/ui/Field';
@@ -14,6 +16,8 @@ export function SettingsPage() {
   const { t, language, setLanguage } = useI18n();
   const { user, applySession } = useAuth();
   const { notify } = useToast();
+  const photoInput = useRef(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const passwordForm = useForm({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: '', newPassword: '' },
@@ -28,6 +32,35 @@ export function SettingsPage() {
       notify(t('settings.languageUpdated'), 'success');
     } catch (error) {
       notify(resolveErrorMessage(error, t), 'danger');
+    }
+  }
+
+  async function savePhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const next = await accountApi.uploadPhoto(file);
+      applySession({ user: next });
+      notify(t('settings.photoUpdated'), 'success');
+    } catch (error) {
+      notify(resolveErrorMessage(error, t), 'danger');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setPhotoBusy(true);
+    try {
+      const next = await accountApi.removePhoto();
+      applySession({ user: next });
+      notify(t('settings.photoRemoved'), 'success');
+    } catch (error) {
+      notify(resolveErrorMessage(error, t), 'danger');
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -50,6 +83,20 @@ export function SettingsPage() {
           <h2 className="text-base font-semibold">{t('settings.appearance')}</h2>
           <p className="mb-4 mt-1 text-xs text-muted">{t('settings.appearanceHelp')}</p>
           <ThemeToggle labelled />
+        </article>
+        <article className="rounded-2xl bg-white p-5 shadow-card">
+          <h2 className="text-base font-semibold">{t('settings.photo')}</h2>
+          <p className="mb-4 mt-1 text-xs text-muted">{t('settings.photoHelp')}</p>
+          <div className="flex items-center gap-4">
+            <Avatar name={formatPersonName(user?.employee) || user?.email} image={user?.employee?.profileImage} className="h-16 w-16 text-lg" />
+            <div className="flex flex-wrap gap-2">
+              <input ref={photoInput} className="hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={savePhoto} />
+              <Button type="button" busy={photoBusy} onClick={() => photoInput.current?.click()}>{t('settings.changePhoto')}</Button>
+              {user?.employee?.profileImage ? (
+                <Button type="button" tone="secondary" disabled={photoBusy} onClick={removePhoto}>{t('settings.removePhoto')}</Button>
+              ) : null}
+            </div>
+          </div>
         </article>
         <article className="rounded-2xl bg-white p-5 shadow-card">
           <h2 className="text-base font-semibold">{t('settings.account')}</h2>

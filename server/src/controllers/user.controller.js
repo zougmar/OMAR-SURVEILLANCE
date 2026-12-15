@@ -8,6 +8,16 @@ export const updateMe = asyncHandler(async (req, res) => {
   sendSuccess(res, user);
 });
 
+export const updatePhoto = asyncHandler(async (req, res) => {
+  const user = await authService.updateProfilePhoto(req.user._id, req.file);
+  sendSuccess(res, user);
+});
+
+export const removePhoto = asyncHandler(async (req, res) => {
+  const user = await authService.removeProfilePhoto(req.user._id);
+  sendSuccess(res, user);
+});
+
 export const changePassword = asyncHandler(async (req, res) => {
   const result = await authService.changePassword(req.user._id, req.validated.body, requestMeta(req));
   setRefreshCookie(res, result.refreshToken);

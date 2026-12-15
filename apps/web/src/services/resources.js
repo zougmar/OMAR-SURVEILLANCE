@@ -11,6 +11,7 @@ function read(response) {
 export const employeesApi = {
   list: (params) => api.get('/employees', { params }).then(read),
   create: (body) => api.post('/employees', body).then((response) => response.data.data),
+  updateRole: (id, role) => api.patch(`/employees/${id}/role`, { role }).then((response) => response.data.data),
 };
 
 export const teamsApi = {
@@ -53,6 +54,12 @@ export const dashboardApi = {
 
 export const accountApi = {
   updateLanguage: (preferredLanguage) => api.patch('/users/me', { preferredLanguage }).then((response) => response.data.data),
+  uploadPhoto: (file) => {
+    const body = new FormData();
+    body.append('photo', file);
+    return api.post('/users/me/photo', body).then((response) => response.data.data);
+  },
+  removePhoto: () => api.delete('/users/me/photo').then((response) => response.data.data),
   changePassword: (body) => api.patch('/users/me/password', body).then((response) => response.data.data),
   forgotPassword: (email) => api.post('/auth/forgot-password', { email }).then((response) => response.data.data),
   resetPassword: (body) => api.post('/auth/reset-password', body).then((response) => response.data.data),

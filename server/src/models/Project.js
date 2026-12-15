@@ -17,6 +17,7 @@ const projectSchema = new mongoose.Schema(
     },
     serviceType: { type: String, enum: Object.values(SERVICE_TYPES), required: true },
     assignedTeam: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', default: null, index: true },
+    manager: { type: mongoose.Schema.Types.ObjectId, ref: 'Employee', default: null, index: true },
     startDate: { type: Date, default: null },
     expectedEndDate: { type: Date, default: null },
     status: {

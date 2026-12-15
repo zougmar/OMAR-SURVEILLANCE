@@ -17,6 +17,7 @@ import {
   summarizeTracking,
 } from '@omar/shared';
 import { env } from '../config/env.js';
+import { profileImagePath } from '../presenters/index.js';
 import { Attendance } from '../models/Attendance.js';
 import { Employee } from '../models/Employee.js';
 import { EmployeeLocation } from '../models/EmployeeLocation.js';
@@ -265,7 +266,7 @@ function employeeRow(employee, attendance, latest, includePhone, project) {
     name: `${employee.firstName} ${employee.lastName}`.trim(),
     employeeCode: employee.employeeCode,
     jobTitle: employee.jobTitle,
-    profileImage: employee.profileImage || null,
+    profileImage: profileImagePath(employee.profileImage),
     phone: includePhone ? employee.phone : null,
     phoneVisible: includePhone,
     team,

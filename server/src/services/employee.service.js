@@ -1,4 +1,4 @@
-import { ERROR_CODES, canAssignRole } from '@omar/shared';
+import { ERROR_CODES, ROLES, canAssignRole } from '@omar/shared';
 import { Employee } from '../models/Employee.js';
 import { Team } from '../models/Team.js';
 import { User } from '../models/User.js';
@@ -11,6 +11,11 @@ import { hashPassword } from './password.service.js';
 import { canSeeEmployee } from './scope.service.js';
 import { nextCode } from './sequence.service.js';
 
+async function rolesByEmployee(employees) {
+  const accounts = await User.find({ employee: { $in: employees.map((item) => item._id) } }).select('employee role');
+  return new Map(accounts.map((account) => [String(account.employee), account.role]));
+}
+
 export async function listEmployees(scope, query) {
   const page = getPage(query);
   const filter = {
@@ -21,8 +26,9 @@ export async function listEmployees(scope, query) {
     Employee.find(filter).populate('team', 'name').sort({ createdAt: -1 }).skip(page.skip).limit(page.limit),
     Employee.countDocuments(filter),
   ]);
+  const roles = await rolesByEmployee(items);
   return {
-    items: items.map(toEmployeeDetail),
+    items: items.map((item) => toEmployeeDetail(item, { role: roles.get(String(item._id)) || null })),
     meta: pageMeta({ page: page.page, limit: page.limit, total }),
   };
 }
@@ -32,7 +38,8 @@ export async function getEmployee(scope, id) {
   if (!employee || !canSeeEmployee(scope, employee)) {
     throw new ApiError(404, 'Employee not found', ERROR_CODES.NOT_FOUND);
   }
-  return toEmployeeDetail(employee);
+  const account = await User.findOne({ employee: employee._id }).select('role');
+  return toEmployeeDetail(employee, { role: account?.role || null });
 }
 
 export async function createEmployee(actor, input) {
@@ -90,5 +97,30 @@ export async function createEmployee(actor, input) {
     params: { name: `${employee.firstName} ${employee.lastName}` },
   });
   const populated = await Employee.findById(employee._id).populate('team', 'name');
-  return toEmployeeDetail(populated);
+  return toEmployeeDetail(populated, { role: input.role });
+}
+
+export async function updateEmployeeRole(actor, scope, id, { role }) {
+  const employee = await Employee.findById(id);
+  if (!employee || !canSeeEmployee(scope, employee)) {
+    throw new ApiError(404, 'Employee not found', ERROR_CODES.NOT_FOUND);
+  }
+  if (String(employee.user) === String(actor._id)) {
+    throw new ApiError(403, 'You cannot change your own role', ERROR_CODES.FORBIDDEN);
+  }
+  if (!canAssignRole(actor.role, role)) {
+    throw new ApiError(403, 'You cannot assign this role', ERROR_CODES.FORBIDDEN);
+  }
+  const account = await User.findOne({ employee: employee._id });
+  if (!account) throw new ApiError(404, 'Employee not found', ERROR_CODES.NOT_FOUND);
+  if (account.role === ROLES.OWNER && role !== ROLES.OWNER) {
+    const others = await User.countDocuments({ role: ROLES.OWNER, isActive: true, _id: { $ne: account._id } });
+    if (others < 1) {
+      throw new ApiError(409, 'The company must keep one owner', ERROR_CODES.CONFLICT);
+    }
+  }
+  account.role = role;
+  await account.save();
+  const populated = await Employee.findById(employee._id).populate('team', 'name');
+  return toEmployeeDetail(populated, { role });
 }

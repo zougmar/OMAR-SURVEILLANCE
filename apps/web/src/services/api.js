@@ -1,9 +1,9 @@
 import axios from 'axios';
 
 const configured = import.meta.env.VITE_API_BASE_URL;
-export const API_BASE_URL = configured
-  ? configured.replace(/\/$/, '')
-  : (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1');
+export const API_BASE_URL = import.meta.env.PROD
+  ? '/api/v1'
+  : (configured || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 
 let accessToken = null;
 let tokenHandler = () => {};

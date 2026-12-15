@@ -13,7 +13,7 @@ export function assertSafeKey(key) {
   }
 }
 
-export async function saveImage(file) {
+export function prepareImage(file) {
   if (!file) return null;
   if (!ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
     throw new ApiError(400, 'Unsupported image type', ERROR_CODES.INVALID_FILE_TYPE);
@@ -23,6 +23,13 @@ export async function saveImage(file) {
   }
   const extension = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg';
   const key = `${crypto.randomUUID()}.${extension}`;
+  return { key, mimeType: file.mimetype, size: file.size, buffer: file.buffer };
+}
+
+export async function saveImage(file) {
+  const prepared = prepareImage(file);
+  if (!prepared) return null;
+  const { key } = prepared;
   await fs.mkdir(uploadDir, { recursive: true });
   const destination = path.resolve(uploadDir, key);
   if (!destination.startsWith(`${uploadDir}${path.sep}`)) {
@@ -30,6 +37,15 @@ export async function saveImage(file) {
   }
   await fs.writeFile(destination, file.buffer);
   return { key, mimeType: file.mimetype, size: file.size };
+}
+
+export async function deleteImage(key) {
+  if (!key) return;
+  try {
+    await fs.unlink(resolveImagePath(key));
+  } catch {
+    // The previous file is already gone.
+  }
 }
 
 export function resolveImagePath(key) {

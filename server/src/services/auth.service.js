@@ -1,5 +1,6 @@
 import { ERROR_CODES } from '@omar/shared';
 import { env } from '../config/env.js';
+import { Employee } from '../models/Employee.js';
 import { RefreshSession } from '../models/RefreshSession.js';
 import { User } from '../models/User.js';
 import { toAuthUser } from '../presenters/index.js';
@@ -8,6 +9,7 @@ import { durationToMs, generateOpaqueToken, hashOpaqueToken } from '../utils/tok
 import { recordActivity } from './activity.service.js';
 import { sendPasswordResetEmail } from './mailer.service.js';
 import { hashPassword, verifyPassword } from './password.service.js';
+import { deleteImage, prepareImage } from './storage.service.js';
 import { signAccessToken } from './token.service.js';
 
 const employeeFields = 'firstName lastName employeeCode jobTitle profileImage';
@@ -163,4 +165,35 @@ export async function updatePreferences(userId, { preferredLanguage }) {
   await User.updateOne({ _id: userId }, { $set: { preferredLanguage } });
   const user = await loadAuthUser(userId);
   return toAuthUser(user, user.employee);
+}
+
+export async function updateProfilePhoto(userId, file) {
+  if (!file) throw new ApiError(400, 'Choose a photo', ERROR_CODES.VALIDATION_ERROR);
+  const saved = prepareImage(file);
+  const user = await loadAuthUser(userId);
+  if (!user?.employee?._id) throw new ApiError(404, 'Employee not found', ERROR_CODES.NOT_FOUND);
+  const previous = user.employee.profileImage;
+  await Employee.updateOne({ _id: user.employee._id }, {
+    $set: {
+      profileImage: saved.key,
+      profileImageData: saved.buffer,
+      profileImageType: saved.mimeType,
+    },
+  });
+  if (previous && previous !== saved.key) await deleteImage(previous);
+  const fresh = await loadAuthUser(userId);
+  return toAuthUser(fresh, fresh.employee);
+}
+
+export async function removeProfilePhoto(userId) {
+  const user = await loadAuthUser(userId);
+  const previous = user?.employee?.profileImage;
+  if (user?.employee?._id && previous) {
+    await Employee.updateOne({ _id: user.employee._id }, {
+      $set: { profileImage: null, profileImageData: null, profileImageType: null },
+    });
+    await deleteImage(previous);
+  }
+  const fresh = await loadAuthUser(userId);
+  return toAuthUser(fresh, fresh.employee);
 }

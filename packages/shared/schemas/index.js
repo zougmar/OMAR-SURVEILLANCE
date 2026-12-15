@@ -114,6 +114,7 @@ export const createProjectSchema = z
     coordinates: coordinatesSchema.optional().nullable(),
     serviceType: z.enum(Object.values(SERVICE_TYPES)),
     assignedTeamId: objectIdSchema.optional().nullable(),
+    managerId: objectIdSchema,
     startDate: z.coerce.date().optional().nullable(),
     expectedEndDate: z.coerce.date().optional().nullable(),
     status: z.enum(Object.values(PROJECT_STATUSES)).default(PROJECT_STATUSES.PLANNED),
@@ -125,6 +126,13 @@ export const updateProjectSchema = z
     status: z.enum(Object.values(PROJECT_STATUSES)).optional(),
     progress: z.number().min(0).max(100).optional(),
     description: z.string().trim().max(2000).optional(),
+    managerId: objectIdSchema.optional(),
+  })
+  .strict();
+
+export const updateEmployeeRoleSchema = z
+  .object({
+    role: z.enum(ROLE_VALUES),
   })
   .strict();
 

@@ -1,10 +1,12 @@
-import { PERMISSIONS, formatPersonName, hasPermission, summarizeTracking } from '@omar/shared';
+import { PERMISSIONS, ROLES, formatPersonName, hasPermission, summarizeTracking } from '@omar/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
+import { Avatar } from '../components/shared/Avatar';
 import { ResourcePage } from '../components/shared/ResourcePage';
 import { StatusBadge } from '../components/ui/Badge';
 import { useI18n } from '../context/I18nContext';
 import { EmployeeForm } from '../features/employees/EmployeeForm';
+import { RoleForm } from '../features/employees/RoleForm';
 import { TrackingMap } from '../features/tracking/map/provider';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate, formatTime, localDate } from '../lib/format';
@@ -29,6 +31,8 @@ export function EmployeesPage() {
   const { user } = useAuth();
   const date = localDate();
   const canTrack = hasPermission(user?.role, PERMISSIONS.VIEW_LIVE_TRACKING);
+  const canAssignRoles = user?.role === ROLES.OWNER;
+  const [roleTarget, setRoleTarget] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const tracking = useQuery({
     queryKey: ['tracking', 'live', date],
@@ -57,6 +61,7 @@ export function EmployeesPage() {
 
   return (
     <div className="space-y-6">
+      <RoleForm open={Boolean(roleTarget)} employee={roleTarget} onClose={() => setRoleTarget(null)} />
       {canTrack ? (
         <section className="rounded-2xl bg-white p-5 shadow-card">
           <h2 className="text-base font-semibold text-ink">{t('employees.presence')}</h2>
@@ -118,7 +123,30 @@ export function EmployeesPage() {
         }}
         columns={[
           { key: 'code', header: t('employees.code'), render: (row) => row.employeeCode },
-          { key: 'name', header: t('common.name'), render: (row) => formatPersonName(row) },
+          { key: 'name', header: t('common.name'), render: (row) => (
+            <span className="flex items-center gap-2">
+              <Avatar name={formatPersonName(row)} image={row.profileImage} className="h-8 w-8 text-xs" />
+              {formatPersonName(row)}
+            </span>
+          ) },
+          { key: 'role', header: t('employees.role'), render: (row) => (row.role ? t(`roles.${row.role}`) : '—') },
+          ...(canAssignRoles ? [{
+            key: 'roleEdit',
+            header: t('employees.changeRole'),
+            details: false,
+            render: (row) => (row.id === user?.employee?.id ? '—' : (
+              <button
+                type="button"
+                className="rounded-lg bg-canvas px-2 py-1 text-xs font-semibold text-electric"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setRoleTarget(row);
+                }}
+              >
+                {t('common.edit')}
+              </button>
+            )),
+          }] : []),
           { key: 'job', header: t('employees.jobTitle'), render: (row) => row.jobTitle },
           { key: 'team', header: t('employees.team'), render: (row) => row.team?.name || '—' },
           { key: 'site', header: t('attendance.site'), render: (row) => siteLabel(presence(row)) },

@@ -15,3 +15,13 @@ export const create = asyncHandler(async (req, res) => {
   const employee = await employeeService.createEmployee(req.user, req.validated.body);
   sendSuccess(res, employee, { status: 201 });
 });
+
+export const updateRole = asyncHandler(async (req, res) => {
+  const employee = await employeeService.updateEmployeeRole(
+    req.user,
+    req.scope,
+    req.validated.params.id,
+    req.validated.body,
+  );
+  sendSuccess(res, employee);
+});

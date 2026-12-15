@@ -10,6 +10,12 @@ function point(value) {
   };
 }
 
+export function profileImagePath(value) {
+  if (!value) return null;
+  if (String(value).startsWith('/files/')) return value;
+  return `/files/${value}`;
+}
+
 export function toEmployeePublic(employee) {
   if (!employee) return null;
   return {
@@ -18,11 +24,11 @@ export function toEmployeePublic(employee) {
     firstName: employee.firstName,
     lastName: employee.lastName,
     jobTitle: employee.jobTitle,
-    profileImage: employee.profileImage || null,
+    profileImage: profileImagePath(employee.profileImage),
   };
 }
 
-export function toEmployeeDetail(employee) {
+export function toEmployeeDetail(employee, extras = {}) {
   if (!employee) return null;
   const team = employee.team && typeof employee.team === 'object' && employee.team.name
     ? { id: idOf(employee.team), name: employee.team.name }
@@ -36,6 +42,7 @@ export function toEmployeeDetail(employee) {
     employmentStatus: employee.employmentStatus,
     hireDate: employee.hireDate,
     team,
+    role: extras.role ?? employee.role ?? null,
   };
 }
 
@@ -80,6 +87,7 @@ export function toProject(project) {
     assignedTeam: project.assignedTeam?.name
       ? { id: idOf(project.assignedTeam), name: project.assignedTeam.name }
       : null,
+    manager: project.manager?.firstName ? toEmployeePublic(project.manager) : null,
     startDate: project.startDate,
     expectedEndDate: project.expectedEndDate,
     status: project.status,
