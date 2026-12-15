@@ -52,7 +52,14 @@ export const env = {
   jwtRefreshExpiresIn: parsed.JWT_REFRESH_EXPIRES_IN,
   webUrl: parsed.WEB_URL,
   apiBaseUrl: parsed.API_BASE_URL,
-  corsOrigins: parsed.WEB_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+  corsOrigins: [...new Set([
+    ...parsed.WEB_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+    ...['VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL'].flatMap((key) => {
+      const host = process.env[key];
+      if (!host) return [];
+      return [(host.startsWith('http') ? host : `https://${host}`).replace(/\/$/, '')];
+    }),
+  ])],
   smtp: {
     host: parsed.SMTP_HOST,
     port: parsed.SMTP_PORT,

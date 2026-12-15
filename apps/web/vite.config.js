@@ -8,7 +8,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, path.resolve(rootDir, '../..'), 'VITE_');
   if (mode === 'production' && !env.VITE_API_BASE_URL) {
-    console.warn('VITE_API_BASE_URL is missing. This build will call http://localhost:5000/api/v1.');
+    console.warn('VITE_API_BASE_URL is missing. This build will call /api/v1 on the same site.');
   }
   return {
     plugins: [react()],

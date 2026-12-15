@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import { API_PREFIX } from '@omar/shared';
 import { corsOptions } from './config/cors.js';
 import { env } from './config/env.js';
+import { connectDb } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
@@ -19,6 +20,9 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   if (!env.isTest) {
+    app.use((req, res, next) => {
+      connectDb().then(() => next(), next);
+    });
     app.use(morgan(env.isProduction ? 'combined' : 'dev'));
   }
   app.use(apiLimiter);

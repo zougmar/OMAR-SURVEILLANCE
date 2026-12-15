@@ -69,15 +69,11 @@ A fix older than `LOCATION_STALE_MS` (default 90 seconds) is shown as last known
 
 The web map at `/dashboard/live-tracking` uses Leaflet and OpenStreetMap. Owner, admin, manager, and team leader see people inside their scope. A technician sees only their own status.
 
-## Deploy the dashboard on Vercel
+## Deploy on Vercel
 
-Vercel serves the web dashboard. The API stays on a server that keeps running: it uses Socket.IO, stores uploaded photos on disk, and sets the refresh cookie. Those do not run as a Vercel function.
+`vercel.json` deploys two services on one domain. `web` is the dashboard. `server` is the API. Public requests under `/api` go to the API, and every other path goes to the dashboard. On Vercel the dashboard calls `/api/v1` on that same domain. Locally, `VITE_API_BASE_URL` in `.env` still points at `http://localhost:5000/api/v1`.
 
-The Vercel project root is this repository. `vercel.json` installs the workspace, runs `npm run build`, and publishes `apps/web/dist`. Routes such as `/tasks` fall back to the dashboard.
-
-Before the production build, set `VITE_API_BASE_URL` on the Vercel project to the public API address, including `/api/v1`. On the API, set `WEB_URL` to the Vercel site origin, for example `https://your-app.vercel.app`. The refresh cookie is `SameSite=lax`, so the dashboard and the API have to be on the same site or the browser drops the cookie after a reload.
-
-`.env` is not uploaded.
+Set `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` on the Vercel project. Do not upload `.env`. Live updates use Socket.IO, which this routing does not attach, and uploaded photos are stored on local disk.
 
 ## Build and checks
 
