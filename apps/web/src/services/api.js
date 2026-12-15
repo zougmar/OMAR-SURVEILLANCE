@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const configured = import.meta.env.VITE_API_BASE_URL;
-export const API_BASE_URL = import.meta.env.PROD
+const productionBuild = import.meta.env.MODE === 'production';
+export const API_BASE_URL = productionBuild
   ? '/api/v1'
   : (configured || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 

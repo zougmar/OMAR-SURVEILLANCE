@@ -5,7 +5,7 @@
       "root": "apps/web",
       "framework": "vite",
       "installCommand": "cd ../.. && npm install",
-      "buildCommand": "cd ../.. && npm run build -w @omar/web"
+      "buildCommand": "cd ../.. && NODE_ENV=production VITE_API_BASE_URL= npm run build -w @omar/web"
     },
     "server": {
       "root": "server",
