@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { attendanceRouter } from './attendance.routes.js';
+import { authRouter } from './auth.routes.js';
+import { dashboardRouter } from './dashboard.routes.js';
+import { employeeRouter } from './employee.routes.js';
+import { fileRouter } from './file.routes.js';
+import { healthRouter } from './health.routes.js';
+import { notificationRouter } from './notification.routes.js';
+import { projectRouter } from './project.routes.js';
+import { reportRouter } from './report.routes.js';
+import { taskRouter } from './task.routes.js';
+import { trackingRouter } from './tracking.routes.js';
+import { teamRouter } from './team.routes.js';
+import { userRouter } from './user.routes.js';
+
+export const apiRouter = Router();
+
+apiRouter.use('/health', healthRouter);
+apiRouter.use('/auth', authRouter);
+apiRouter.use('/users', userRouter);
+apiRouter.use('/dashboard', dashboardRouter);
+apiRouter.use('/employees', employeeRouter);
+apiRouter.use('/teams', teamRouter);
+apiRouter.use('/projects', projectRouter);
+apiRouter.use('/tasks', taskRouter);
+apiRouter.use('/attendance', attendanceRouter);
+apiRouter.use('/tracking', trackingRouter);
+apiRouter.use('/notifications', notificationRouter);
+apiRouter.use('/reports', reportRouter);
+apiRouter.use('/files', fileRouter);

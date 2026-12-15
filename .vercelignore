@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+server/uploads
+**/.expo
+**/coverage

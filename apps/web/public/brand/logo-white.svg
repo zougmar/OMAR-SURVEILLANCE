@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="276" height="72" viewBox="0 0 276 72" role="img" aria-labelledby="title">
+  <title id="title">OMAR SURVEILLANCE</title>
+  <g transform="translate(4 4)">
+    <path d="M16.5 20.2 20.8 15h10.4l4.3 5.2" fill="#FFFFFF"/>
+    <rect x="8" y="19.4" width="29" height="17.2" rx="3.4" fill="#FFFFFF"/>
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M40 28 m-8.1 0 a8.1 8.1 0 1 1 16.2 0 a8.1 8.1 0 1 1-16.2 0 M40 28 m-5.2 0 a5.2 5.2 0 1 0 10.4 0 a5.2 5.2 0 1 0-10.4 0"/>
+    <circle cx="40" cy="28" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="40" cy="28" r="1.55" fill="#FFFFFF"/>
+    <path fill="#FFFFFF" d="M14 46h3.2v5.2h3.3v-5.2h3.2v7.4H52v3.6H14Z"/>
+  </g>
+  <text x="76" y="44" fill="#FFFFFF" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">OMAR SURVEILLANCE</text>
+</svg>
