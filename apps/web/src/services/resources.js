@@ -15,6 +15,13 @@ function read(response) {
   };
 }
 
+export const notificationsApi = {
+  list: () => api.get('/notifications', { params: { limit: 20 } }).then((response) => response.data.data),
+  unreadCount: () => api.get('/notifications/unread-count').then((response) => response.data.data.count),
+  markRead: (id) => api.patch(`/notifications/${id}/read`).then((response) => response.data.data),
+  markAllRead: () => api.patch('/notifications/read-all').then((response) => response.data.data),
+};
+
 export const employeesApi = {
   list: (params) => api.get('/employees', { params }).then(read),
   create: (body) => api.post('/employees', body).then((response) => response.data.data),

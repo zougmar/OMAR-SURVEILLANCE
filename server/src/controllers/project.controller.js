@@ -17,7 +17,7 @@ export const create = asyncHandler(async (req, res) => {
 });
 
 export const update = asyncHandler(async (req, res) => {
-  sendSuccess(res, await projectService.updateProject(req.scope, req.validated.params.id, req.validated.body));
+  sendSuccess(res, await projectService.updateProject(req.user, req.scope, req.validated.params.id, req.validated.body));
 });
 
 export const checkInCode = asyncHandler(async (req, res) => {
@@ -25,7 +25,7 @@ export const checkInCode = asyncHandler(async (req, res) => {
 });
 
 export const updateStatus = asyncHandler(async (req, res) => {
-  sendSuccess(res, await projectService.updateProjectStatus(req.scope, req.validated.params.id, req.validated.body.status));
+  sendSuccess(res, await projectService.updateProjectStatus(req.user, req.scope, req.validated.params.id, req.validated.body.status));
 });
 
 export const listMessages = asyncHandler(async (req, res) => {

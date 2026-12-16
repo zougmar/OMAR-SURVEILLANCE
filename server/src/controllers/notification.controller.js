@@ -7,6 +7,14 @@ export const list = asyncHandler(async (req, res) => {
   sendSuccess(res, result.items, { meta: result.meta });
 });
 
+export const unreadCount = asyncHandler(async (req, res) => {
+  sendSuccess(res, await notificationService.unreadCount(req.user));
+});
+
+export const markAllRead = asyncHandler(async (req, res) => {
+  sendSuccess(res, await notificationService.markAllRead(req.user));
+});
+
 export const markRead = asyncHandler(async (req, res) => {
   sendSuccess(res, await notificationService.markNotificationRead(req.user, req.validated.params.id));
 });

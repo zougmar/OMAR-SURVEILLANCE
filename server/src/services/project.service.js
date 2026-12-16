@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { ERROR_CODES, SOCKET_EVENTS } from '@omar/shared';
+import { ERROR_CODES, SOCKET_EVENTS, formatPersonName } from '@omar/shared';
 import { Client } from '../models/Client.js';
 import { Employee } from '../models/Employee.js';
 import { Project } from '../models/Project.js';
@@ -107,7 +107,7 @@ export async function createProject(actor, input) {
   return getProject({ level: 'company', projectIds: [] }, project._id);
 }
 
-export async function updateProject(scope, id, input) {
+export async function updateProject(user, scope, id, input) {
   const existing = await Project.findById(id);
   if (!existing || !canSeeProject(scope, existing)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
@@ -125,6 +125,13 @@ export async function updateProject(scope, id, input) {
   if (input.description !== undefined) existing.description = input.description;
   if (input.managerId !== undefined) existing.manager = await requireManager(input.managerId);
   await existing.save();
+  await recordActivity({
+    type: 'project.updated',
+    actorId: user?._id,
+    messageKey: 'activity.project.updated',
+    params: { title: existing.title },
+    data: { projectId: String(existing._id) },
+  });
   publish(SOCKET_EVENTS.PROJECT_UPDATED, {
     id: String(existing._id),
     status: existing.status,
@@ -136,13 +143,20 @@ export async function updateProject(scope, id, input) {
   return getProject(scope, existing._id);
 }
 
-export async function updateProjectStatus(scope, id, status) {
+export async function updateProjectStatus(user, scope, id, status) {
   const existing = await Project.findById(id);
   if (!existing || !canSeeProject(scope, existing)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
   }
   existing.status = status;
   await existing.save();
+  await recordActivity({
+    type: 'project.status',
+    actorId: user?._id,
+    messageKey: 'activity.project.status',
+    params: { title: existing.title },
+    data: { projectId: String(existing._id) },
+  });
   publish(SOCKET_EVENTS.PROJECT_UPDATED, {
     id: String(existing._id),
     status: existing.status,
@@ -169,7 +183,7 @@ export async function listProjectPhotos(scope, id) {
 export async function addProjectPhoto(user, scope, id, { notes, file }) {
   if (!file) throw new ApiError(400, 'Add a photo', ERROR_CODES.VALIDATION_ERROR);
   if (!scope.employeeId) throw new ApiError(400, 'Employee profile required', ERROR_CODES.VALIDATION_ERROR);
-  const project = await Project.findById(id).select('_id');
+  const project = await Project.findById(id).select('_id title');
   if (!project || !canSeeProject(scope, project)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
   }
@@ -183,6 +197,13 @@ export async function addProjectPhoto(user, scope, id, { notes, file }) {
     image,
   });
   await update.populate('employee', 'firstName lastName employeeCode jobTitle profileImage');
+  await recordActivity({
+    type: 'project.photo',
+    actorId: user._id,
+    messageKey: 'activity.project.photo',
+    params: { name: formatPersonName(user.employee) || '—', title: project.title },
+    data: { projectId: String(project._id) },
+  });
   return toWorkUpdate(update);
 }
 

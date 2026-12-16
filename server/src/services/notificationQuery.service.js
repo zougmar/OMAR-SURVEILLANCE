@@ -18,6 +18,16 @@ export async function listNotifications(user, query) {
   };
 }
 
+export async function unreadCount(user) {
+  const count = await Notification.countDocuments({ recipient: user._id, readAt: null });
+  return { count };
+}
+
+export async function markAllRead(user) {
+  await Notification.updateMany({ recipient: user._id, readAt: null }, { $set: { readAt: new Date() } });
+  return { count: 0 };
+}
+
 export async function markNotificationRead(user, id) {
   const notification = await Notification.findOneAndUpdate(
     { _id: id, recipient: user._id },

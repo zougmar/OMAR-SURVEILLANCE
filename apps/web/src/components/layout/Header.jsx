@@ -4,6 +4,7 @@ import { BrandMark } from '../shared/BrandMark';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { SocketStatus } from '../shared/SocketStatus';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 export function Header({ onMenu }) {
@@ -18,6 +19,7 @@ export function Header({ onMenu }) {
         <SocketStatus />
       </div>
       <div className="flex items-center gap-3">
+        <NotificationBell />
         <ThemeToggle />
         <LanguageSwitcher onChange={setLanguage} />
         <UserMenu />
