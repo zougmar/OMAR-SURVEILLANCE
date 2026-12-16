@@ -17,7 +17,7 @@ export function ProjectsPage() {
     <>
     <ResourcePage
       title={t('projects.title')}
-      subtitle={t('projects.subtitle')}
+      subtitle={canManage ? t('projects.subtitle') : t('projects.assignedSubtitle')}
       queryKey="projects"
       fetcher={projectsApi.list}
       emptyTitle={t('projects.emptyTitle')}

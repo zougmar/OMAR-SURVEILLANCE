@@ -1,10 +1,10 @@
-import { PERMISSIONS, ROLES, hasPermission } from '@omar/shared';
+import { PERMISSIONS, hasPermission } from '@omar/shared';
 import { includesId } from './scope.service.js';
 
 export function canViewTask(user, scope, task) {
   if (scope.level === 'company') return true;
   const assigned = (task.assignedEmployees || []).some((item) => includesId([scope.employeeId], item));
-  if (user.role === ROLES.TECHNICIAN) return assigned;
+  if (!hasPermission(user.role, PERMISSIONS.ASSIGN_TASKS)) return assigned;
   return includesId(scope.projectIds, task.project?._id || task.project);
 }
 

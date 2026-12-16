@@ -111,6 +111,7 @@ export const en = {
     onSite: 'Checked in today',
     noOnSite: 'No check-ins recorded.',
     taskMix: 'Open work',
+    noMyTasks: 'No task has been assigned to you.',
   },
   tracking: {
     title: 'Live tracking',
@@ -196,6 +197,7 @@ export const en = {
   projects: {
     title: 'Projects',
     subtitle: 'Installations, maintenance, and field jobs.',
+    assignedSubtitle: 'Projects your team leader or an administrator assigned to your team.',
     emptyTitle: 'No projects',
     emptyDescription: 'Created projects will appear in this list.',
     create: 'New project',
@@ -234,6 +236,7 @@ export const en = {
   tasks: {
     title: 'Tasks',
     subtitle: 'Work assigned on projects.',
+    assignedSubtitle: 'Tasks the project manager or your team leader assigned to you.',
     emptyTitle: 'No tasks',
     emptyDescription: 'Assigned tasks will appear in this list.',
     create: 'New task',

@@ -111,6 +111,7 @@ export const ar = {
     onSite: 'سجّلوا الحضور اليوم',
     noOnSite: 'لا يوجد تسجيل حضور.',
     taskMix: 'العمل المفتوح',
+    noMyTasks: 'لم تُسند إليك أي مهمة.',
   },
   tracking: {
     title: 'التتبع المباشر',
@@ -196,6 +197,7 @@ export const ar = {
   projects: {
     title: 'المشاريع',
     subtitle: 'التركيب والصيانة والتدخلات.',
+    assignedSubtitle: 'المشاريع التي أسندها رئيس فريقك أو المسؤول إلى فريقك.',
     emptyTitle: 'لا توجد مشاريع',
     emptyDescription: 'ستظهر المشاريع التي يتم إنشاؤها في هذه القائمة.',
     create: 'مشروع جديد',
@@ -234,6 +236,7 @@ export const ar = {
   tasks: {
     title: 'المهام',
     subtitle: 'العمل المسند ضمن المشاريع.',
+    assignedSubtitle: 'المهام التي أسندها إليك رئيس المشروع أو رئيس الفريق.',
     emptyTitle: 'لا توجد مهام',
     emptyDescription: 'ستظهر المهام المسندة في هذه القائمة.',
     create: 'مهمة جديدة',

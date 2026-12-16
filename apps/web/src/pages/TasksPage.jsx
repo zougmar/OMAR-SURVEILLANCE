@@ -31,7 +31,7 @@ export function TasksPage() {
     <>
       <ResourcePage
       title={t('tasks.title')}
-      subtitle={t('tasks.subtitle')}
+      subtitle={canAssign ? t('tasks.subtitle') : t('tasks.assignedSubtitle')}
       queryKey="tasks"
       fetcher={tasksApi.list}
       emptyTitle={t('tasks.emptyTitle')}

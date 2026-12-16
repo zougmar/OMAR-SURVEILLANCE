@@ -111,6 +111,7 @@ export const fr = {
     onSite: 'Pointés aujourd’hui',
     noOnSite: 'Aucun pointage enregistré.',
     taskMix: 'Travail en cours',
+    noMyTasks: 'Aucune tâche ne vous a été confiée.',
   },
   tracking: {
     title: 'Suivi en direct',
@@ -196,6 +197,7 @@ export const fr = {
   projects: {
     title: 'Projets',
     subtitle: 'Installations, maintenance et interventions.',
+    assignedSubtitle: 'Projets que votre chef d’équipe ou un administrateur a confiés à votre équipe.',
     emptyTitle: 'Aucun projet',
     emptyDescription: 'Les projets créés apparaîtront dans cette liste.',
     create: 'Nouveau projet',
@@ -234,6 +236,7 @@ export const fr = {
   tasks: {
     title: 'Tâches',
     subtitle: 'Travail assigné sur les projets.',
+    assignedSubtitle: 'Tâches que le chef de projet ou le chef d’équipe vous a confiées.',
     emptyTitle: 'Aucune tâche',
     emptyDescription: 'Les tâches assignées apparaîtront dans cette liste.',
     create: 'Nouvelle tâche',

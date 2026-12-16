@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { resolveErrorMessage } from '@omar/shared';
 import { useI18n } from '../../context/I18nContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useDebounced } from '../../hooks/useDebounced';
 import { Button } from '../ui/Button';
 import { DataTable } from '../ui/DataTable';
@@ -24,13 +25,14 @@ export function ResourcePage({
   dialogClassName,
 }) {
   const { t } = useI18n();
+  const { user } = useAuth();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState(null);
   const q = useDebounced(search);
   const query = useQuery({
-    queryKey: [queryKey, q, page],
+    queryKey: [queryKey, user?.id, q, page],
     queryFn: () => fetcher({ q: q || undefined, page, limit: 20 }),
   });
   const rows = query.data?.items || [];

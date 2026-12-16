@@ -24,7 +24,7 @@ const taskPopulate = [
 function listFilter(user, scope, query) {
   const filter = { ...searchFilter(query.q, ['title', 'description']) };
   if (scope.level === 'company') return filter;
-  if (user.role === 'TECHNICIAN') {
+  if (!hasPermission(user.role, PERMISSIONS.ASSIGN_TASKS)) {
     filter.assignedEmployees = scope.employeeId;
     return filter;
   }

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { queryClient } from '../lib/queryClient';
 import { api, onAccessToken, onUnauthorized, refreshSession, setAccessToken } from '../services/api';
 import { useI18n } from './I18nContext';
 
@@ -49,12 +50,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (payload) => {
     const response = await api.post('/auth/login', payload);
+    queryClient.clear();
     applySession(response.data.data);
     return response.data.data.user;
   }, [applySession]);
 
   const logout = useCallback(async () => {
     await api.post('/auth/logout').catch(() => {});
+    queryClient.clear();
     setAccessToken(null);
     setUser(null);
   }, []);

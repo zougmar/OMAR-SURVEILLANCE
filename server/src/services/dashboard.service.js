@@ -2,8 +2,9 @@ import {
   ACTIVE_PROJECT_STATUSES,
   EMPLOYMENT_STATUSES,
   OPEN_TASK_STATUSES,
+  PERMISSIONS,
   PROJECT_STATUSES,
-  ROLES,
+  hasPermission,
 } from '@omar/shared';
 import { Activity } from '../models/Activity.js';
 import { Attendance } from '../models/Attendance.js';
@@ -42,7 +43,8 @@ export async function getOverview(user, scope, localDate) {
   ]);
 
   const taskFilter = { status: { $in: OPEN_TASK_STATUSES } };
-  if (user.role === ROLES.TECHNICIAN) taskFilter.assignedEmployees = scope.employeeId;
+  const seesOwnTasks = scope.level !== 'company' && !hasPermission(user.role, PERMISSIONS.ASSIGN_TASKS);
+  if (seesOwnTasks) taskFilter.assignedEmployees = scope.employeeId;
   else if (scope.level !== 'company') taskFilter.project = { $in: scope.projectIds };
   const [pendingTasks, taskStatusRows] = await Promise.all([
     Task.countDocuments(taskFilter),
@@ -61,12 +63,18 @@ export async function getOverview(user, scope, localDate) {
     const actors = await User.find({ employee: { $in: scope.directoryIds } }).select('_id');
     activityFilter = { actor: { $in: actors.map((actor) => actor._id) } };
   }
-  const [activities, progressProjects] = await Promise.all([
+  const [activities, progressProjects, assignedTaskRows] = await Promise.all([
     Activity.find(activityFilter).sort({ createdAt: -1 }).limit(8),
     Project.find({
       ...projectsFilter,
       status: { $in: [...ACTIVE_PROJECT_STATUSES, PROJECT_STATUSES.ON_HOLD] },
     }).sort({ updatedAt: -1 }).limit(6).select('title progress status projectCode'),
+    seesOwnTasks
+      ? Task.find({ assignedEmployees: scope.employeeId })
+        .populate('project', 'title projectCode')
+        .sort({ dueDate: 1, createdAt: -1 })
+        .limit(8)
+      : [],
   ]);
 
   return {
@@ -97,6 +105,15 @@ export async function getOverview(user, scope, localDate) {
       projectCode: project.projectCode,
       status: project.status,
       progress: project.progress ?? 0,
+    })),
+    assignedTasks: assignedTaskRows.map((task) => ({
+      id: String(task._id),
+      title: task.title,
+      status: task.status,
+      dueDate: task.dueDate || null,
+      project: task.project?.title
+        ? { title: task.project.title, projectCode: task.project.projectCode }
+        : null,
     })),
   };
 }

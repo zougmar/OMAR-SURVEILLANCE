@@ -8,7 +8,7 @@ import { StatusBadge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
 import { useAuth } from '../../hooks/useAuth';
 import { useI18n } from '../../context/I18nContext';
-import { formatTime, localDate } from '../../lib/format';
+import { formatDate, formatTime, localDate } from '../../lib/format';
 import { ShiftPresence } from '../attendance/ShiftPresence';
 import { ProjectQrButton } from '../projects/ProjectQrButton';
 import { dashboardApi, trackingApi } from '../../services/resources';
@@ -29,13 +29,14 @@ export function DashboardView() {
   const date = localDate();
   const canTrack = hasPermission(user?.role, PERMISSIONS.VIEW_LIVE_TRACKING);
   const canScanSite = hasPermission(user?.role, PERMISSIONS.CHECK_IN_OUT);
+  const seesOwnTasks = !hasPermission(user?.role, PERMISSIONS.ASSIGN_TASKS);
   const tracking = useQuery({
     queryKey: ['tracking', 'live', date],
     queryFn: () => trackingApi.live(date),
     enabled: canTrack,
   });
   const query = useQuery({
-    queryKey: ['dashboard', 'overview', date],
+    queryKey: ['dashboard', 'overview', user?.id, date],
     queryFn: () => dashboardApi.overview(date),
   });
 
@@ -118,6 +119,29 @@ export function DashboardView() {
         <StatCard label={t('dashboard.completedProjects')} value={data.projects.completed} icon={BadgeCheck} tone="success" />
         <StatCard label={t('dashboard.pendingTasks')} value={data.tasks.pending} icon={ListTodo} tone="warning" />
       </div>
+
+      {seesOwnTasks ? (
+        <article className="rounded-2xl bg-white p-5 shadow-card">
+          <h2 className="text-base font-semibold text-ink">{t('tasks.myTasks')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('tasks.assignedSubtitle')}</p>
+          {(data.assignedTasks || []).length === 0 ? <EmptyState title={t('dashboard.noMyTasks')} /> : (
+            <ul className="mt-4 space-y-2">
+              {data.assignedTasks.map((task) => (
+                <li key={task.id} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{task.title}</p>
+                    <p className="truncate text-xs text-muted">{task.project ? `${task.project.projectCode} · ${task.project.title}` : '—'}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-xs text-muted">{formatDate(task.dueDate, language)}</span>
+                    <StatusBadge value={task.status} label={t(`taskStatus.${task.status}`)} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ) : null}
 
       <div className="grid gap-4 xl:grid-cols-5">
         <article className="rounded-2xl bg-white p-5 shadow-card xl:col-span-3">
