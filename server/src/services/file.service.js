@@ -33,7 +33,7 @@ export async function openStoredImage(user, scope, key) {
     }
     return { filePath, mimeType: mimeFor(key) };
   }
-  const message = await Message.findOne({ 'image.key': key });
+  const message = await Message.findOne({ 'image.key': key }).select('+image.data');
   if (message) return openMessageImage(user, scope, message, key);
   return openWorkImage(user, scope, key);
 }
@@ -49,6 +49,9 @@ async function openMessageImage(user, scope, message, key) {
     if (!project || !canSeeProject(scope, project)) {
       throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
     }
+  }
+  if (message.image?.data?.length) {
+    return { buffer: message.image.data, mimeType: message.image.mimeType || mimeFor(key) };
   }
   const filePath = resolveImagePath(key);
   try {

@@ -10,6 +10,7 @@ const messageSchema = new mongoose.Schema(
       key: { type: String },
       mimeType: { type: String },
       size: { type: Number },
+      data: { type: Buffer, select: false },
     },
   },
   { timestamps: true },

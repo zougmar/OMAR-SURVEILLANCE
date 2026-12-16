@@ -45,6 +45,7 @@ export function DiscussionButton({ projectId, taskId, title }) {
   const { notify } = useToast();
   const queryClient = useQueryClient();
   const scroller = useRef(null);
+  const fileInput = useRef(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [file, setFile] = useState(null);
@@ -87,6 +88,16 @@ export function DiscussionButton({ projectId, taskId, title }) {
     const next = event.target.files?.[0];
     event.target.value = '';
     if (!next) return;
+    const type = next.type === 'image/jpg' || next.type === 'image/pjpeg' ? 'image/jpeg' : next.type;
+    const known = ['image/jpeg', 'image/png', 'image/webp'].includes(type);
+    if (next.type && !known) {
+      notify(t('errors.INVALID_FILE_TYPE'), 'danger');
+      return;
+    }
+    if (next.size > 5 * 1024 * 1024) {
+      notify(t('errors.FILE_TOO_LARGE'), 'danger');
+      return;
+    }
     if (preview) URL.revokeObjectURL(preview);
     setFile(next);
     setPreview(URL.createObjectURL(next));
@@ -169,11 +180,22 @@ export function DiscussionButton({ projectId, taskId, title }) {
               </div>
             ) : null}
             <div className="flex items-end gap-2">
-              <label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-canvas text-ink" title={t('discussion.attach')}>
+              <button
+                type="button"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-canvas text-ink"
+                title={t('discussion.attach')}
+                aria-label={t('discussion.attach')}
+                onClick={() => fileInput.current?.click()}
+              >
                 <ImagePlus size={18} />
-                <span className="sr-only">{t('discussion.attach')}</span>
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={chooseFile} />
-              </label>
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                className="hidden"
+                onChange={chooseFile}
+              />
               <textarea
                 rows={2}
                 className="min-h-11 flex-1 resize-none rounded-xl border border-slate-200 px-3 py-2 text-sm"

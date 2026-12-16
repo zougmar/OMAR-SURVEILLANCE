@@ -18,7 +18,7 @@ export function errorHandler(error, _req, res, _next) {
     return;
   }
 
-  if (error instanceof multer.MulterError) {
+  if (error instanceof multer.MulterError || error?.name === 'MulterError') {
     const tooLarge = error.code === 'LIMIT_FILE_SIZE';
     res.status(400).json({
       success: false,
