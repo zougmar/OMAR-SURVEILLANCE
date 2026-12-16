@@ -16,7 +16,10 @@ export function DataTable({ columns, rows, rowKey, onRow }) {
             <tr
               key={rowKey(row)}
               className={`border-t border-slate-100 ${onRow ? 'cursor-pointer hover:bg-slate-50' : ''}`}
-              onClick={onRow ? () => onRow(row) : undefined}
+              onClick={onRow ? (event) => {
+                if (event.target.closest('button, a, input, select, textarea, label')) return;
+                onRow(row);
+              } : undefined}
             >
               {columns.map((column) => (
                 <td key={column.key} className="px-4 py-3 align-middle text-ink">

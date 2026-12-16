@@ -114,8 +114,9 @@ export function DiscussionButton({ projectId, taskId, title }) {
         onClose={() => setOpen(false)}
         width="max-w-2xl"
         scroll={false}
+        layer="z-[80]"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200" onClick={(event) => event.stopPropagation()}>
           <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-canvas px-4 py-4">
             {messages.isLoading ? <p className="text-sm text-muted">{t('common.loading')}</p> : null}
             {!messages.isLoading && items.length === 0 ? (

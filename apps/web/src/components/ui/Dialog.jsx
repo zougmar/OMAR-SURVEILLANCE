@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 import { Button } from './Button';
 
-export function Dialog({ open, title, description, onClose, children, footer, className = '', width = 'max-w-xl', scroll = true }) {
+export function Dialog({ open, title, description, onClose, children, footer, className = '', width = 'max-w-xl', scroll = true, layer = 'z-50' }) {
   const { t } = useI18n();
   const panelRef = useRef(null);
 
@@ -13,21 +14,21 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
-    panelRef.current?.querySelector('input, select, textarea, button')?.focus();
+    panelRef.current?.querySelector('textarea, input:not([type="file"]), select')?.focus();
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+  return createPortal(
+    <div className={`fixed inset-0 ${layer} flex items-end justify-center p-4 sm:items-center`} onMouseDown={(event) => event.stopPropagation()}>
       <button type="button" className="absolute inset-0 bg-navy/50" aria-label={t('common.close')} onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className={`relative z-10 flex w-full flex-col rounded-2xl bg-white p-6 shadow-card ${scroll ? 'max-h-[90vh] overflow-y-auto' : 'h-[min(44rem,90vh)] overflow-hidden'} ${width} ${className}`}
+        className={`relative z-10 flex w-full flex-col rounded-2xl bg-white p-6 shadow-card ${scroll ? 'max-h-[calc(100dvh-2rem)] overflow-y-auto' : 'h-[min(44rem,calc(100dvh-2rem))] overflow-hidden'} ${width} ${className}`}
       >
         <div className="mb-5 flex shrink-0 items-start justify-between gap-4">
           <div>
@@ -39,9 +40,10 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
           </button>
         </div>
         <div className={scroll ? '' : 'flex min-h-0 flex-1 flex-col'}>{children}</div>
-        {footer ? <div className="mt-6 flex justify-end gap-3">{footer}</div> : null}
+        {footer ? <div className="mt-6 flex shrink-0 justify-end gap-3">{footer}</div> : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
