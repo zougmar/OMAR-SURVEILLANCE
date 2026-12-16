@@ -1,4 +1,5 @@
 import { asyncHandler } from '../middleware/asyncHandler.js';
+import * as discussionService from '../services/discussion.service.js';
 import * as taskService from '../services/task.service.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 
@@ -17,6 +18,18 @@ export const create = asyncHandler(async (req, res) => {
 
 export const update = asyncHandler(async (req, res) => {
   sendSuccess(res, await taskService.updateTask(req.user, req.scope, req.validated.params.id, req.validated.body));
+});
+
+export const listMessages = asyncHandler(async (req, res) => {
+  sendSuccess(res, await discussionService.listTaskMessages(req.user, req.scope, req.validated.params.id));
+});
+
+export const addMessage = asyncHandler(async (req, res) => {
+  sendSuccess(res, await discussionService.addTaskMessage(req.user, req.scope, req.validated.params.id, req.validated.body.body), { status: 201 });
+});
+
+export const listWorkUpdates = asyncHandler(async (req, res) => {
+  sendSuccess(res, await taskService.listWorkUpdates(req.user, req.scope, req.validated.params.id));
 });
 
 export const addWorkUpdate = asyncHandler(async (req, res) => {

@@ -194,6 +194,18 @@ export async function updateTask(user, scope, id, input) {
   return getTask(user, scope, task._id);
 }
 
+export async function listWorkUpdates(user, scope, taskId) {
+  const task = await Task.findById(taskId);
+  if (!task || !canViewTask(user, scope, task)) {
+    throw new ApiError(404, 'Task not found', ERROR_CODES.NOT_FOUND);
+  }
+  const updates = await WorkUpdate.find({ task: task._id })
+    .populate('employee', 'firstName lastName employeeCode jobTitle profileImage')
+    .sort({ createdAt: -1 })
+    .limit(30);
+  return updates.map(toWorkUpdate);
+}
+
 export async function addWorkUpdate(user, scope, taskId, { notes, file }) {
   if (!notes && !file) {
     throw new ApiError(400, 'Add a note or a photo', ERROR_CODES.VALIDATION_ERROR);

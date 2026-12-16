@@ -167,6 +167,18 @@ export const workUpdateSchema = z
   })
   .strict();
 
+export const messageSchema = z
+  .object({
+    body: z.string().trim().min(1, 'string.min').max(2000, 'string.max'),
+  })
+  .strict();
+
+export const projectStatusSchema = z
+  .object({
+    status: z.enum(Object.values(PROJECT_STATUSES)),
+  })
+  .strict();
+
 export const checkInSchema = z
   .object({
     localDate: localDateSchema,

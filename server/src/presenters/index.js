@@ -85,7 +85,11 @@ export function toProject(project) {
     coordinates: point(project.coordinates),
     serviceType: project.serviceType,
     assignedTeam: project.assignedTeam?.name
-      ? { id: idOf(project.assignedTeam), name: project.assignedTeam.name }
+      ? {
+        id: idOf(project.assignedTeam),
+        name: project.assignedTeam.name,
+        leader: project.assignedTeam.leader?.firstName ? toEmployeePublic(project.assignedTeam.leader) : null,
+      }
       : null,
     manager: project.manager?.firstName ? toEmployeePublic(project.manager) : null,
     startDate: project.startDate,
@@ -171,13 +175,24 @@ export function toNotification(notification) {
 export function toWorkUpdate(update) {
   return {
     id: idOf(update),
-    taskId: idOf(update.task),
+    taskId: update.task ? idOf(update.task) : null,
     projectId: idOf(update.project),
     notes: update.notes || '',
+    author: update.employee?.firstName ? toEmployeePublic(update.employee) : null,
     image: update.image?.key
       ? { url: `/files/${update.image.key}`, mimeType: update.image.mimeType, size: update.image.size }
       : null,
     createdAt: update.createdAt,
+  };
+}
+
+export function toMessage(message) {
+  const employee = message.author?.employee;
+  return {
+    id: idOf(message),
+    body: message.body,
+    createdAt: message.createdAt,
+    author: employee?.firstName ? toEmployeePublic(employee) : null,
   };
 }
 

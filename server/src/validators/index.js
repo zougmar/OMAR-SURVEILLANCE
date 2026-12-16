@@ -21,6 +21,8 @@ import {
   resetPasswordSchema,
   updateEmployeeRoleSchema,
   updatePreferencesSchema,
+  messageSchema,
+  projectStatusSchema,
   updateProjectSchema,
   updateTaskSchema,
   workUpdateSchema,
@@ -50,6 +52,8 @@ export const updateProjectRequest = requestSchema({ params: idParamSchema, body:
 export const createTaskRequest = requestSchema({ body: createTaskSchema });
 export const updateTaskRequest = requestSchema({ params: idParamSchema, body: updateTaskSchema });
 export const workUpdateRequest = requestSchema({ params: idParamSchema, body: workUpdateSchema });
+export const messageRequest = requestSchema({ params: idParamSchema, body: messageSchema });
+export const projectStatusRequest = requestSchema({ params: idParamSchema, body: projectStatusSchema });
 export const attendanceRequest = requestSchema({ body: checkInSchema });
 export const attendanceOutRequest = requestSchema({ body: checkOutSchema });
 export const trackingCheckInRequest = requestSchema({ body: trackingCheckInSchema });

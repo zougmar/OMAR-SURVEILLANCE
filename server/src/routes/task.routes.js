@@ -1,12 +1,12 @@
 import { PERMISSIONS } from '@omar/shared';
 import { Router } from 'express';
-import { addWorkUpdate, create, getOne, list, update } from '../controllers/task.controller.js';
+import { addMessage, addWorkUpdate, create, getOne, list, listMessages, listWorkUpdates, update } from '../controllers/task.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { attachScope } from '../middleware/scope.js';
 import { uploadImage } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
-import { createTaskRequest, idRequest, listRequest, updateTaskRequest, workUpdateRequest } from '../validators/index.js';
+import { createTaskRequest, idRequest, listRequest, messageRequest, updateTaskRequest, workUpdateRequest } from '../validators/index.js';
 
 export const taskRouter = Router();
 taskRouter.use(authenticate, attachScope);
@@ -28,6 +28,24 @@ taskRouter.patch(
   authorize(PERMISSIONS.ASSIGN_TASKS, PERMISSIONS.VALIDATE_TASKS, PERMISSIONS.SUBMIT_WORK_UPDATES, PERMISSIONS.MANAGE_PROJECTS),
   validate(updateTaskRequest),
   update,
+);
+taskRouter.get(
+  '/:id/messages',
+  authorize(PERMISSIONS.VIEW_ASSIGNED_TASKS, PERMISSIONS.ASSIGN_TASKS, PERMISSIONS.MANAGE_PROJECTS),
+  validate(idRequest),
+  listMessages,
+);
+taskRouter.post(
+  '/:id/messages',
+  authorize(PERMISSIONS.VIEW_ASSIGNED_TASKS, PERMISSIONS.ASSIGN_TASKS, PERMISSIONS.SUBMIT_WORK_UPDATES, PERMISSIONS.MANAGE_PROJECTS),
+  validate(messageRequest),
+  addMessage,
+);
+taskRouter.get(
+  '/:id/work-updates',
+  authorize(PERMISSIONS.VIEW_ASSIGNED_TASKS, PERMISSIONS.ASSIGN_TASKS, PERMISSIONS.MANAGE_PROJECTS),
+  validate(idRequest),
+  listWorkUpdates,
 );
 taskRouter.post(
   '/:id/work-updates',

@@ -24,14 +24,30 @@ export const projectsApi = {
   list: (params) => api.get('/projects', { params }).then(read),
   create: (body) => api.post('/projects', body).then((response) => response.data.data),
   update: (id, body) => api.patch(`/projects/${id}`, body).then((response) => response.data.data),
+  updateStatus: (id, status) => api.patch(`/projects/${id}/status`, { status }).then((response) => response.data.data),
   checkInCode: (id) => api.post(`/projects/${id}/check-in-code`).then((response) => response.data.data),
+  messages: (id) => api.get(`/projects/${id}/messages`).then((response) => response.data.data),
+  addMessage: (id, body) => api.post(`/projects/${id}/messages`, { body }).then((response) => response.data.data),
+  photos: (id) => api.get(`/projects/${id}/photos`).then((response) => response.data.data),
+  addPhoto: (id, file) => {
+    const body = new FormData();
+    body.append('image', file);
+    return api.post(`/projects/${id}/photos`, body).then((response) => response.data.data);
+  },
 };
 
 export const tasksApi = {
   list: (params) => api.get('/tasks', { params }).then(read),
   create: (body) => api.post('/tasks', body).then((response) => response.data.data),
   update: (id, body) => api.patch(`/tasks/${id}`, body).then((response) => response.data.data),
-  addUpdate: (id, body) => api.post(`/tasks/${id}/work-updates`, body).then((response) => response.data.data),
+  messages: (id) => api.get(`/tasks/${id}/messages`).then((response) => response.data.data),
+  addMessage: (id, body) => api.post(`/tasks/${id}/messages`, { body }).then((response) => response.data.data),
+  photos: (id) => api.get(`/tasks/${id}/work-updates`).then((response) => response.data.data),
+  addPhoto: (id, file) => {
+    const body = new FormData();
+    body.append('image', file);
+    return api.post(`/tasks/${id}/work-updates`, body).then((response) => response.data.data);
+  },
 };
 
 export const trackingApi = {

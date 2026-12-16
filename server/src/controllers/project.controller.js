@@ -1,4 +1,5 @@
 import { asyncHandler } from '../middleware/asyncHandler.js';
+import * as discussionService from '../services/discussion.service.js';
 import * as projectService from '../services/project.service.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 
@@ -21,4 +22,27 @@ export const update = asyncHandler(async (req, res) => {
 
 export const checkInCode = asyncHandler(async (req, res) => {
   sendSuccess(res, await projectService.issueCheckInCode(req.scope, req.validated.params.id));
+});
+
+export const updateStatus = asyncHandler(async (req, res) => {
+  sendSuccess(res, await projectService.updateProjectStatus(req.scope, req.validated.params.id, req.validated.body.status));
+});
+
+export const listMessages = asyncHandler(async (req, res) => {
+  sendSuccess(res, await discussionService.listProjectMessages(req.scope, req.validated.params.id));
+});
+
+export const addMessage = asyncHandler(async (req, res) => {
+  sendSuccess(res, await discussionService.addProjectMessage(req.user, req.scope, req.validated.params.id, req.validated.body.body), { status: 201 });
+});
+
+export const listPhotos = asyncHandler(async (req, res) => {
+  sendSuccess(res, await projectService.listProjectPhotos(req.scope, req.validated.params.id));
+});
+
+export const addPhoto = asyncHandler(async (req, res) => {
+  sendSuccess(res, await projectService.addProjectPhoto(req.user, req.scope, req.validated.params.id, {
+    notes: req.validated.body.notes,
+    file: req.file,
+  }), { status: 201 });
 });

@@ -1,17 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
-import { PERMISSIONS, formatPersonName, hasPermission, resolveErrorMessage } from '@omar/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PERMISSIONS, PROJECT_STATUSES, TASK_STATUSES, formatPersonName, hasPermission, resolveErrorMessage } from '@omar/shared';
 import { BadgeCheck, FolderKanban, ListTodo, UserCheck, UserX, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback';
 import { StatusBadge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
+import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useI18n } from '../../context/I18nContext';
 import { formatDate, formatTime, localDate } from '../../lib/format';
+import { DiscussionButton } from '../discussion/DiscussionButton';
+import { PhotoButton } from '../media/PhotoButton';
 import { ShiftPresence } from '../attendance/ShiftPresence';
 import { ProjectQrButton } from '../projects/ProjectQrButton';
-import { dashboardApi, trackingApi } from '../../services/resources';
+import { dashboardApi, projectsApi, tasksApi, trackingApi } from '../../services/resources';
 
 function formatDay(value, language) {
   const [year, month, day] = String(value || '').split('-').map(Number);
@@ -63,6 +66,7 @@ export function DashboardView() {
   }
 
   const data = query.data;
+  if (data.scope === 'self') return <EmployeeBoard data={data} />;
   const scopeKey = data.scope === 'company' ? 'common.scopeCompany' : data.scope === 'team' ? 'common.scopeTeam' : 'common.scopeSelf';
   const subtitle = data.scope === 'self' ? t('dashboard.personalSubtitle') : data.scope === 'team' ? t('dashboard.teamSubtitle') : t('dashboard.subtitle');
   const name = formatPersonName(user?.employee);
@@ -227,6 +231,116 @@ export function DashboardView() {
               <li key={activity.id} className="flex items-start justify-between gap-4 border-b border-slate-200 py-3 text-sm last:border-0">
                 <p className="text-ink">{t(activity.messageKey, activity.params)}</p>
                 <time className="shrink-0 text-xs text-muted" dateTime={activity.createdAt}>{formatTime(activity.createdAt, language)}</time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+    </section>
+  );
+}
+
+function EmployeeBoard({ data }) {
+  const { t, language } = useI18n();
+  const { user } = useAuth();
+  const { notify } = useToast();
+  const queryClient = useQueryClient();
+  const name = formatPersonName(user?.employee);
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['projects'] });
+    queryClient.invalidateQueries({ queryKey: ['tasks'] });
+  };
+  const projectStatus = useMutation({
+    mutationFn: ({ id, status }) => projectsApi.updateStatus(id, status),
+    onSuccess: () => {
+      refresh();
+      notify(t('projects.statusUpdated'), 'success');
+    },
+    onError: (error) => notify(resolveErrorMessage(error, t), 'danger'),
+  });
+  const taskStatus = useMutation({
+    mutationFn: ({ id, status }) => tasksApi.update(id, { status }),
+    onSuccess: () => {
+      refresh();
+      notify(t('tasks.statusUpdated'), 'success');
+    },
+    onError: (error) => notify(resolveErrorMessage(error, t), 'danger'),
+  });
+
+  return (
+    <section className="space-y-6">
+      <div className="overflow-hidden rounded-3xl bg-navy text-white shadow-card">
+        <div className="p-6 md:p-8">
+          <p className="text-sm text-blue-100">{formatDay(data.date, language)}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            {t('common.welcome')}{name ? `, ${name.split(' ')[0]}` : ''}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-slate-300">{t('dashboard.personalSubtitle')}</p>
+        </div>
+      </div>
+
+      {hasPermission(user?.role, PERMISSIONS.CHECK_IN_OUT) ? <ShiftPresence /> : null}
+
+      <article className="rounded-2xl bg-white p-5 shadow-card">
+        <h2 className="text-base font-semibold text-ink">{t('dashboard.projectProgress')}</h2>
+        {(data.projectProgress || []).length === 0 ? <EmptyState title={t('dashboard.noProjects')} /> : (
+          <ul className="mt-4 space-y-4">
+            {data.projectProgress.map((project) => (
+              <li key={project.id} className="rounded-xl bg-canvas p-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{project.title}</p>
+                    <p className="text-xs text-muted">{project.projectCode}</p>
+                    <p className="mt-1 text-xs text-ink">{t('projects.manager')}: {formatPersonName(project.manager) || '—'}</p>
+                    <p className="text-xs text-ink">{t('projects.teamLeader')}: {formatPersonName(project.teamLeader) || '—'}</p>
+                  </div>
+                  <select
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                    value={project.status}
+                    aria-label={t('common.status')}
+                    onChange={(event) => projectStatus.mutate({ id: project.id, status: event.target.value })}
+                  >
+                    {Object.values(PROJECT_STATUSES).map((status) => <option key={status} value={status}>{t(`projectStatus.${status}`)}</option>)}
+                  </select>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <ProjectQrButton project={project} />
+                  <DiscussionButton projectId={project.id} />
+                  <PhotoButton projectId={project.id} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+
+      <article className="rounded-2xl bg-white p-5 shadow-card">
+        <h2 className="text-base font-semibold text-ink">{t('tasks.myTasks')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('tasks.assignedSubtitle')}</p>
+        {(data.assignedTasks || []).length === 0 ? <EmptyState title={t('dashboard.noMyTasks')} /> : (
+          <ul className="mt-4 space-y-3">
+            {data.assignedTasks.map((task) => (
+              <li key={task.id} className="rounded-xl bg-canvas p-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{task.title}</p>
+                    <p className="truncate text-xs text-muted">{task.project ? `${task.project.projectCode} · ${task.project.title}` : '—'}</p>
+                    <p className="text-xs text-muted">{formatDate(task.dueDate, language)}</p>
+                  </div>
+                  <select
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                    value={task.status}
+                    aria-label={t('common.status')}
+                    onChange={(event) => taskStatus.mutate({ id: task.id, status: event.target.value })}
+                  >
+                    {Object.values(TASK_STATUSES).map((status) => <option key={status} value={status}>{t(`taskStatus.${status}`)}</option>)}
+                  </select>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <DiscussionButton taskId={task.id} />
+                  <PhotoButton taskId={task.id} />
+                </div>
               </li>
             ))}
           </ul>

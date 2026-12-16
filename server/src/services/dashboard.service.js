@@ -68,7 +68,12 @@ export async function getOverview(user, scope, localDate) {
     Project.find({
       ...projectsFilter,
       status: { $in: [...ACTIVE_PROJECT_STATUSES, PROJECT_STATUSES.ON_HOLD] },
-    }).sort({ updatedAt: -1 }).limit(6).select('title progress status projectCode'),
+    })
+      .sort({ updatedAt: -1 })
+      .limit(6)
+      .select('title progress status projectCode manager assignedTeam')
+      .populate('manager', 'firstName lastName')
+      .populate({ path: 'assignedTeam', select: 'leader', populate: { path: 'leader', select: 'firstName lastName' } }),
     seesOwnTasks
       ? Task.find({ assignedEmployees: scope.employeeId })
         .populate('project', 'title projectCode')
@@ -105,6 +110,12 @@ export async function getOverview(user, scope, localDate) {
       projectCode: project.projectCode,
       status: project.status,
       progress: project.progress ?? 0,
+      manager: project.manager?.firstName
+        ? { firstName: project.manager.firstName, lastName: project.manager.lastName }
+        : null,
+      teamLeader: project.assignedTeam?.leader?.firstName
+        ? { firstName: project.assignedTeam.leader.firstName, lastName: project.assignedTeam.leader.lastName }
+        : null,
     })),
     assignedTasks: assignedTaskRows.map((task) => ({
       id: String(task._id),

@@ -4,7 +4,8 @@ import { Client } from '../models/Client.js';
 import { Employee } from '../models/Employee.js';
 import { Project } from '../models/Project.js';
 import { Team } from '../models/Team.js';
-import { toProject } from '../presenters/index.js';
+import { WorkUpdate } from '../models/WorkUpdate.js';
+import { toProject, toWorkUpdate } from '../presenters/index.js';
 import { publish } from '../sockets/emitter.js';
 import { ApiError } from '../utils/ApiError.js';
 import { pageMeta } from '../utils/ApiResponse.js';
@@ -12,6 +13,13 @@ import { getPage, searchFilter } from '../utils/pagination.js';
 import { recordActivity } from './activity.service.js';
 import { canSeeProject } from './scope.service.js';
 import { nextCode } from './sequence.service.js';
+import { saveImage } from './storage.service.js';
+
+const teamPopulate = {
+  path: 'assignedTeam',
+  select: 'name leader',
+  populate: { path: 'leader', select: 'firstName lastName employeeCode jobTitle profileImage' },
+};
 
 function projectQuery(scope, query) {
   const filter = {
@@ -27,7 +35,7 @@ export async function listProjects(scope, query) {
   const [items, total] = await Promise.all([
     Project.find(filter)
       .populate('client', 'name')
-      .populate('assignedTeam', 'name')
+      .populate(teamPopulate)
       .populate('manager', 'firstName lastName employeeCode jobTitle profileImage')
       .sort({ updatedAt: -1 })
       .skip(page.skip)
@@ -43,7 +51,7 @@ export async function listProjects(scope, query) {
 export async function getProject(scope, id) {
   const project = await Project.findById(id)
     .populate('client', 'name')
-    .populate('assignedTeam', 'name')
+    .populate(teamPopulate)
     .populate('manager', 'firstName lastName employeeCode jobTitle profileImage');
   if (!project || !canSeeProject(scope, project)) {
     throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
@@ -126,6 +134,56 @@ export async function updateProject(scope, id, input) {
     teamId: existing.assignedTeam ? String(existing.assignedTeam) : undefined,
   });
   return getProject(scope, existing._id);
+}
+
+export async function updateProjectStatus(scope, id, status) {
+  const existing = await Project.findById(id);
+  if (!existing || !canSeeProject(scope, existing)) {
+    throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
+  }
+  existing.status = status;
+  await existing.save();
+  publish(SOCKET_EVENTS.PROJECT_UPDATED, {
+    id: String(existing._id),
+    status: existing.status,
+    progress: existing.progress,
+  }, {
+    projectId: String(existing._id),
+    teamId: existing.assignedTeam ? String(existing.assignedTeam) : undefined,
+  });
+  return getProject(scope, existing._id);
+}
+
+export async function listProjectPhotos(scope, id) {
+  const project = await Project.findById(id).select('_id');
+  if (!project || !canSeeProject(scope, project)) {
+    throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
+  }
+  const photos = await WorkUpdate.find({ project: project._id, task: null })
+    .populate('employee', 'firstName lastName employeeCode jobTitle profileImage')
+    .sort({ createdAt: -1 })
+    .limit(30);
+  return photos.map(toWorkUpdate);
+}
+
+export async function addProjectPhoto(user, scope, id, { notes, file }) {
+  if (!file) throw new ApiError(400, 'Add a photo', ERROR_CODES.VALIDATION_ERROR);
+  if (!scope.employeeId) throw new ApiError(400, 'Employee profile required', ERROR_CODES.VALIDATION_ERROR);
+  const project = await Project.findById(id).select('_id');
+  if (!project || !canSeeProject(scope, project)) {
+    throw new ApiError(404, 'Project not found', ERROR_CODES.NOT_FOUND);
+  }
+  const image = await saveImage(file);
+  const update = await WorkUpdate.create({
+    project: project._id,
+    task: null,
+    author: user._id,
+    employee: scope.employeeId,
+    notes: notes || '',
+    image,
+  });
+  await update.populate('employee', 'firstName lastName employeeCode jobTitle profileImage');
+  return toWorkUpdate(update);
 }
 
 export async function issueCheckInCode(scope, id) {

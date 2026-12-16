@@ -5,6 +5,8 @@ import { ResourcePage } from '../components/shared/ResourcePage';
 import { StatusBadge } from '../components/ui/Badge';
 import { useI18n } from '../context/I18nContext';
 import { useToast } from '../context/ToastContext';
+import { DiscussionButton } from '../features/discussion/DiscussionButton';
+import { PhotoButton } from '../features/media/PhotoButton';
 import { TaskForm } from '../features/tasks/TaskForm';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate } from '../lib/format';
@@ -60,6 +62,17 @@ export function TasksPage() {
         },
         { key: 'due', header: t('tasks.dueDate'), render: (row) => formatDate(row.dueDate, language) },
         { key: 'assignees', header: t('tasks.assignees'), render: (row) => (row.assignedEmployees || []).map(formatPersonName).filter(Boolean).join(', ') || '—' },
+        {
+          key: 'discussion',
+          header: t('discussion.open'),
+          details: false,
+          render: (row) => (
+            <div className="flex flex-wrap gap-2">
+              <DiscussionButton taskId={row.id} />
+              <PhotoButton taskId={row.id} />
+            </div>
+          ),
+        },
         ...(canAssign ? [{
           key: 'edit',
           header: t('common.edit'),
