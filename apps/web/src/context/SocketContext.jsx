@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { socketUrl } from '../services/api';
+import { API_BASE_URL, socketUrl } from '../services/api';
 import { useAuth } from './AuthContext';
 
-const SocketContext = createContext({ connected: false, subscribe: () => () => {} });
+const liveUpdatesAvailable = !API_BASE_URL.startsWith('/');
+const SocketContext = createContext({ connected: false, available: liveUpdatesAvailable, subscribe: () => () => {} });
 
 const LIVE_EVENTS = [
   'attendance:updated',
@@ -25,7 +26,7 @@ export function SocketProvider({ children }) {
   const listenersRef = useRef(new Map());
 
   useEffect(() => {
-    if (!token) {
+    if (!token || !liveUpdatesAvailable) {
       setConnected(false);
       return undefined;
     }
@@ -67,7 +68,7 @@ export function SocketProvider({ children }) {
     return () => set.delete(handler);
   }, []);
 
-  const value = useMemo(() => ({ connected, subscribe }), [connected, subscribe]);
+  const value = useMemo(() => ({ connected, available: liveUpdatesAvailable, subscribe }), [connected, subscribe]);
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
 }
 

@@ -24,7 +24,12 @@ projectRouter.get(
 );
 projectRouter.post(
   '/:id/check-in-code',
-  authorize(PERMISSIONS.MANAGE_PROJECTS, PERMISSIONS.MANAGE_ASSIGNED_PROJECTS),
+  authorize(
+    PERMISSIONS.MANAGE_PROJECTS,
+    PERMISSIONS.MANAGE_ASSIGNED_PROJECTS,
+    PERMISSIONS.VIEW_ALL_PROJECTS,
+    PERMISSIONS.VIEW_ASSIGNED_PROJECTS,
+  ),
   validate(idRequest),
   checkInCode,
 );

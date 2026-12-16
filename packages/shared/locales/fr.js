@@ -214,7 +214,7 @@ export const fr = {
     edit: 'Modifier le chef de projet',
     updated: 'Projet mis à jour.',
     qr: 'QR du site',
-    qrHelp: 'Imprimez ce code et affichez-le sur le site. L’employé le scanne pour pointer à cet endroit.',
+    qrHelp: 'Ouvrez ce code si le chef de projet a confié ce chantier à votre équipe, puis scannez-le au pointage pour enregistrer votre position sur ce site.',
   },
   teams: {
     title: 'Équipes',

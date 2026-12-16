@@ -214,7 +214,7 @@ export const en = {
     edit: 'Change the project manager',
     updated: 'Project updated.',
     qr: 'Site QR',
-    qrHelp: 'Print this code and post it at the site. An employee scans it to check in at this location.',
+    qrHelp: 'Open this code when the project manager assigned this job to your team, then scan it at check-in to record your position at this site.',
   },
   teams: {
     title: 'Teams',

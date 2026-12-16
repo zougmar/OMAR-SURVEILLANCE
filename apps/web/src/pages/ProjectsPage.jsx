@@ -50,9 +50,12 @@ export function ProjectsPage() {
             </button>
           ),
         }] : []),
-        ...(hasPermission(user?.role, PERMISSIONS.MANAGE_PROJECTS) || hasPermission(user?.role, PERMISSIONS.MANAGE_ASSIGNED_PROJECTS)
-          ? [{ key: 'qr', header: t('projects.qr'), render: (row) => <ProjectQrButton project={row} /> }]
-          : []),
+        {
+          key: 'qr',
+          header: t('projects.qr'),
+          details: false,
+          render: (row) => <ProjectQrButton project={row} />,
+        },
       ]}
     />
     <ProjectForm open={Boolean(editing)} project={editing} onClose={() => setEditing(null)} />

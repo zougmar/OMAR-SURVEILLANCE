@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useI18n } from '../../context/I18nContext';
 import { formatTime, localDate } from '../../lib/format';
 import { ShiftPresence } from '../attendance/ShiftPresence';
+import { ProjectQrButton } from '../projects/ProjectQrButton';
 import { dashboardApi, trackingApi } from '../../services/resources';
 
 function formatDay(value, language) {
@@ -27,6 +28,7 @@ export function DashboardView() {
   const { user } = useAuth();
   const date = localDate();
   const canTrack = hasPermission(user?.role, PERMISSIONS.VIEW_LIVE_TRACKING);
+  const canScanSite = hasPermission(user?.role, PERMISSIONS.CHECK_IN_OUT);
   const tracking = useQuery({
     queryKey: ['tracking', 'live', date],
     queryFn: () => trackingApi.live(date),
@@ -132,7 +134,10 @@ export function DashboardView() {
                       <p className="truncate text-sm font-semibold text-ink">{project.title}</p>
                       <p className="text-xs text-muted">{project.projectCode}</p>
                     </div>
-                    <StatusBadge value={project.status} label={t(`projectStatus.${project.status}`)} />
+                    <div className="flex shrink-0 items-center gap-2">
+                      {canScanSite ? <ProjectQrButton project={project} /> : null}
+                      <StatusBadge value={project.status} label={t(`projectStatus.${project.status}`)} />
+                    </div>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                     <div className="h-full rounded-full bg-electric" style={{ width: `${Math.max(0, Math.min(100, project.progress || 0))}%` }} />
