@@ -6,6 +6,7 @@ import { toMessage } from '../presenters/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { canViewTask } from './access.service.js';
 import { canSeeProject } from './scope.service.js';
+import { saveImage } from './storage.service.js';
 
 const authorPopulate = {
   path: 'author',
@@ -39,16 +40,25 @@ export async function listProjectMessages(scope, projectId) {
   return listMessages({ project: projectId, task: null });
 }
 
-export async function addProjectMessage(user, scope, projectId, body) {
-  const project = await requireVisibleProject(scope, projectId);
+async function createMessage(user, fields, { body = '', file } = {}) {
+  const text = String(body || '').trim();
+  if (!text && !file) {
+    throw new ApiError(400, 'Add a message or a photo', ERROR_CODES.VALIDATION_ERROR);
+  }
+  const image = file ? await saveImage(file) : undefined;
   const message = await Message.create({
-    project: project._id,
-    task: null,
+    ...fields,
     author: user._id,
-    body,
+    body: text,
+    ...(image ? { image } : {}),
   });
   await message.populate(authorPopulate);
   return toMessage(message);
+}
+
+export async function addProjectMessage(user, scope, projectId, input) {
+  const project = await requireVisibleProject(scope, projectId);
+  return createMessage(user, { project: project._id, task: null }, input);
 }
 
 export async function listTaskMessages(user, scope, taskId) {
@@ -56,14 +66,7 @@ export async function listTaskMessages(user, scope, taskId) {
   return listMessages({ task: task._id });
 }
 
-export async function addTaskMessage(user, scope, taskId, body) {
+export async function addTaskMessage(user, scope, taskId, input) {
   const task = await requireVisibleTask(user, scope, taskId);
-  const message = await Message.create({
-    project: task.project,
-    task: task._id,
-    author: user._id,
-    body,
-  });
-  await message.populate(authorPopulate);
-  return toMessage(message);
+  return createMessage(user, { project: task.project, task: task._id }, input);
 }

@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import { ERROR_CODES } from '@omar/shared';
 import { Employee } from '../models/Employee.js';
+import { Message } from '../models/Message.js';
 import { Project } from '../models/Project.js';
 import { Task } from '../models/Task.js';
 import { WorkUpdate } from '../models/WorkUpdate.js';
@@ -32,7 +33,30 @@ export async function openStoredImage(user, scope, key) {
     }
     return { filePath, mimeType: mimeFor(key) };
   }
+  const message = await Message.findOne({ 'image.key': key });
+  if (message) return openMessageImage(user, scope, message, key);
   return openWorkImage(user, scope, key);
+}
+
+async function openMessageImage(user, scope, message, key) {
+  if (message.task) {
+    const task = await Task.findById(message.task);
+    if (!task || !canViewTask(user, scope, task)) {
+      throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
+    }
+  } else {
+    const project = await Project.findById(message.project);
+    if (!project || !canSeeProject(scope, project)) {
+      throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
+    }
+  }
+  const filePath = resolveImagePath(key);
+  try {
+    await fs.access(filePath);
+  } catch {
+    throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
+  }
+  return { filePath, mimeType: message.image?.mimeType || mimeFor(key) };
 }
 
 export async function openWorkImage(user, scope, key) {

@@ -43,6 +43,7 @@ export function toEmployeeDetail(employee, extras = {}) {
     hireDate: employee.hireDate,
     team,
     role: extras.role ?? employee.role ?? null,
+    preferredLanguage: extras.preferredLanguage ?? employee.preferredLanguage ?? null,
   };
 }
 
@@ -190,9 +191,12 @@ export function toMessage(message) {
   const employee = message.author?.employee;
   return {
     id: idOf(message),
-    body: message.body,
+    body: message.body || '',
     createdAt: message.createdAt,
     author: employee?.firstName ? toEmployeePublic(employee) : null,
+    image: message.image?.key
+      ? { url: `/files/${message.image.key}`, mimeType: message.image.mimeType, size: message.image.size }
+      : null,
   };
 }
 

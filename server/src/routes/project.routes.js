@@ -61,6 +61,7 @@ projectRouter.get(
 projectRouter.post(
   '/:id/messages',
   authorize(PERMISSIONS.VIEW_ALL_PROJECTS, PERMISSIONS.VIEW_ASSIGNED_PROJECTS, PERMISSIONS.SUBMIT_WORK_UPDATES),
+  uploadImage.single('image'),
   validate(messageRequest),
   addMessage,
 );

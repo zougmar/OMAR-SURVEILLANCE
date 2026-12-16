@@ -88,7 +88,7 @@ export function ProjectsPage() {
           render: (row) => (
             <div className="flex flex-wrap gap-2">
               <ProjectQrButton project={row} />
-              <DiscussionButton projectId={row.id} />
+              <DiscussionButton projectId={row.id} title={row.title} />
               <PhotoButton projectId={row.id} />
             </div>
           ),

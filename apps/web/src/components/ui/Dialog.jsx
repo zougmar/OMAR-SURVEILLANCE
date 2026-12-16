@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 import { Button } from './Button';
 
-export function Dialog({ open, title, description, onClose, children, footer, className = '', width = 'max-w-xl' }) {
+export function Dialog({ open, title, description, onClose, children, footer, className = '', width = 'max-w-xl', scroll = true }) {
   const { t } = useI18n();
   const panelRef = useRef(null);
 
@@ -27,9 +27,9 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white p-6 shadow-card ${width} ${className}`}
+        className={`relative z-10 flex w-full flex-col rounded-2xl bg-white p-6 shadow-card ${scroll ? 'max-h-[90vh] overflow-y-auto' : 'h-[min(44rem,90vh)] overflow-hidden'} ${width} ${className}`}
       >
-        <div className="mb-5 flex items-start justify-between gap-4">
+        <div className="mb-5 flex shrink-0 items-start justify-between gap-4">
           <div>
             <h2 id="dialog-title" className="text-lg font-semibold text-ink">{title}</h2>
             {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
@@ -38,7 +38,7 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
             <X size={18} />
           </button>
         </div>
-        {children}
+        <div className={scroll ? '' : 'flex min-h-0 flex-1 flex-col'}>{children}</div>
         {footer ? <div className="mt-6 flex justify-end gap-3">{footer}</div> : null}
       </div>
     </div>

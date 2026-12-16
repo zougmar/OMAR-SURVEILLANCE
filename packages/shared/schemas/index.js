@@ -136,6 +136,26 @@ export const updateEmployeeRoleSchema = z
   })
   .strict();
 
+export const updateEmployeeSchema = z
+  .object({
+    firstName: z.string().trim().min(1, 'required').max(80, 'string.max'),
+    lastName: z.string().trim().min(1, 'required').max(80, 'string.max'),
+    email: emailSchema,
+    phone: phoneSchema,
+    jobTitle: z.string().trim().min(2, 'string.min').max(80, 'string.max'),
+    employmentStatus: z.enum(Object.values(EMPLOYMENT_STATUSES)),
+    hireDate: z.coerce.date(),
+    teamId: objectIdSchema.optional().nullable(),
+    preferredLanguage: z.enum(LANGUAGE_VALUES),
+  })
+  .strict();
+
+export const resetEmployeePasswordSchema = z
+  .object({
+    password: passwordSchema,
+  })
+  .strict();
+
 export const createTaskSchema = z
   .object({
     title: z.string().trim().min(2, 'string.min').max(160, 'string.max'),
@@ -169,7 +189,7 @@ export const workUpdateSchema = z
 
 export const messageSchema = z
   .object({
-    body: z.string().trim().min(1, 'string.min').max(2000, 'string.max'),
+    body: z.string().trim().max(2000, 'string.max').optional().default(''),
   })
   .strict();
 

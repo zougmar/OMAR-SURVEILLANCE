@@ -306,7 +306,7 @@ function EmployeeBoard({ data }) {
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <ProjectQrButton project={project} />
-                  <DiscussionButton projectId={project.id} />
+                  <DiscussionButton projectId={project.id} title={project.title} />
                   <PhotoButton projectId={project.id} />
                 </div>
               </li>
@@ -338,7 +338,7 @@ function EmployeeBoard({ data }) {
                   </select>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <DiscussionButton taskId={task.id} />
+                  <DiscussionButton taskId={task.id} title={task.title} />
                   <PhotoButton taskId={task.id} />
                 </div>
               </li>

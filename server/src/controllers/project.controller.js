@@ -33,7 +33,10 @@ export const listMessages = asyncHandler(async (req, res) => {
 });
 
 export const addMessage = asyncHandler(async (req, res) => {
-  sendSuccess(res, await discussionService.addProjectMessage(req.user, req.scope, req.validated.params.id, req.validated.body.body), { status: 201 });
+  sendSuccess(res, await discussionService.addProjectMessage(req.user, req.scope, req.validated.params.id, {
+    body: req.validated.body.body,
+    file: req.file,
+  }), { status: 201 });
 });
 
 export const listPhotos = asyncHandler(async (req, res) => {

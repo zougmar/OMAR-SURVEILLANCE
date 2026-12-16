@@ -1,5 +1,12 @@
 import { api } from './api';
 
+function messageForm({ body, file }) {
+  const form = new FormData();
+  form.append('body', body || '');
+  if (file) form.append('image', file);
+  return form;
+}
+
 function read(response) {
   return {
     items: response.data.data,
@@ -12,6 +19,9 @@ export const employeesApi = {
   list: (params) => api.get('/employees', { params }).then(read),
   create: (body) => api.post('/employees', body).then((response) => response.data.data),
   updateRole: (id, role) => api.patch(`/employees/${id}/role`, { role }).then((response) => response.data.data),
+  update: (id, body) => api.patch(`/employees/${id}`, body).then((response) => response.data.data),
+  resetPassword: (id, password) => api.patch(`/employees/${id}/password`, { password }).then((response) => response.data.data),
+  remove: (id) => api.delete(`/employees/${id}`).then((response) => response.data.data),
 };
 
 export const teamsApi = {
@@ -27,7 +37,7 @@ export const projectsApi = {
   updateStatus: (id, status) => api.patch(`/projects/${id}/status`, { status }).then((response) => response.data.data),
   checkInCode: (id) => api.post(`/projects/${id}/check-in-code`).then((response) => response.data.data),
   messages: (id) => api.get(`/projects/${id}/messages`).then((response) => response.data.data),
-  addMessage: (id, body) => api.post(`/projects/${id}/messages`, { body }).then((response) => response.data.data),
+  addMessage: (id, payload) => api.post(`/projects/${id}/messages`, messageForm(payload)).then((response) => response.data.data),
   photos: (id) => api.get(`/projects/${id}/photos`).then((response) => response.data.data),
   addPhoto: (id, file) => {
     const body = new FormData();
@@ -41,7 +51,7 @@ export const tasksApi = {
   create: (body) => api.post('/tasks', body).then((response) => response.data.data),
   update: (id, body) => api.patch(`/tasks/${id}`, body).then((response) => response.data.data),
   messages: (id) => api.get(`/tasks/${id}/messages`).then((response) => response.data.data),
-  addMessage: (id, body) => api.post(`/tasks/${id}/messages`, { body }).then((response) => response.data.data),
+  addMessage: (id, payload) => api.post(`/tasks/${id}/messages`, messageForm(payload)).then((response) => response.data.data),
   photos: (id) => api.get(`/tasks/${id}/work-updates`).then((response) => response.data.data),
   addPhoto: (id, file) => {
     const body = new FormData();

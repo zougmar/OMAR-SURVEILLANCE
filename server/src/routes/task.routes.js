@@ -38,6 +38,7 @@ taskRouter.get(
 taskRouter.post(
   '/:id/messages',
   authorize(PERMISSIONS.VIEW_ASSIGNED_TASKS, PERMISSIONS.ASSIGN_TASKS, PERMISSIONS.SUBMIT_WORK_UPDATES, PERMISSIONS.MANAGE_PROJECTS),
+  uploadImage.single('image'),
   validate(messageRequest),
   addMessage,
 );

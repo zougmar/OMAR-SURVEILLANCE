@@ -1,11 +1,15 @@
-import { PERMISSIONS, ROLES, formatPersonName, hasPermission, summarizeTracking } from '@omar/shared';
-import { useQuery } from '@tanstack/react-query';
+import { PERMISSIONS, ROLES, formatPersonName, hasPermission, resolveErrorMessage, summarizeTracking } from '@omar/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '../components/shared/Avatar';
 import { ResourcePage } from '../components/shared/ResourcePage';
 import { StatusBadge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
 import { useI18n } from '../context/I18nContext';
+import { useToast } from '../context/ToastContext';
 import { EmployeeForm } from '../features/employees/EmployeeForm';
+import { PasswordForm } from '../features/employees/PasswordForm';
 import { RoleForm } from '../features/employees/RoleForm';
 import { TrackingMap } from '../features/tracking/map/provider';
 import { useAuth } from '../hooks/useAuth';
@@ -29,10 +33,16 @@ function siteLabel(person) {
 export function EmployeesPage() {
   const { t, language } = useI18n();
   const { user } = useAuth();
+  const { notify } = useToast();
+  const queryClient = useQueryClient();
   const date = localDate();
   const canTrack = hasPermission(user?.role, PERMISSIONS.VIEW_LIVE_TRACKING);
+  const canManage = hasPermission(user?.role, PERMISSIONS.MANAGE_EMPLOYEES);
   const canAssignRoles = user?.role === ROLES.OWNER;
   const [roleTarget, setRoleTarget] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [passwordTarget, setPasswordTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const tracking = useQuery({
     queryKey: ['tracking', 'live', date],
@@ -59,9 +69,40 @@ export function EmployeesPage() {
     return byId.get(row.id) || null;
   }
 
+  function manageable(row) {
+    if (!canManage) return false;
+    if (row.role === ROLES.OWNER && user?.role !== ROLES.OWNER) return false;
+    return true;
+  }
+
+  const remove = useMutation({
+    mutationFn: (id) => employeesApi.remove(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['teams'] });
+      notify(t('employees.deleted'), 'success');
+      setDeleteTarget(null);
+    },
+    onError: (error) => notify(resolveErrorMessage(error, t), 'danger'),
+  });
+
   return (
     <div className="space-y-6">
       <RoleForm open={Boolean(roleTarget)} employee={roleTarget} onClose={() => setRoleTarget(null)} />
+      <EmployeeForm open={Boolean(editing)} employee={editing} onClose={() => setEditing(null)} />
+      <PasswordForm open={Boolean(passwordTarget)} employee={passwordTarget} onClose={() => setPasswordTarget(null)} />
+      <Dialog
+        open={Boolean(deleteTarget)}
+        title={t('employees.deleteTitle')}
+        description={deleteTarget ? `${formatPersonName(deleteTarget)}. ${t('employees.deleteBody')}` : t('employees.deleteBody')}
+        onClose={() => setDeleteTarget(null)}
+        footer={(
+          <>
+            <Button tone="secondary" onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</Button>
+            <Button tone="danger" busy={remove.isPending} onClick={() => remove.mutate(deleteTarget.id)}>{t('employees.remove')}</Button>
+          </>
+        )}
+      />
       {canTrack ? (
         <section className="rounded-2xl bg-white p-5 shadow-card">
           <h2 className="text-base font-semibold text-ink">{t('employees.presence')}</h2>
@@ -152,6 +193,20 @@ export function EmployeesPage() {
           { key: 'site', header: t('attendance.site'), render: (row) => siteLabel(presence(row)) },
           { key: 'location', header: t('employees.presence'), render: (row) => t(STATUS_LABEL[presence(row)?.displayedStatus] || 'tracking.unavailable') },
           { key: 'status', header: t('common.status'), render: (row) => <StatusBadge value={row.employmentStatus} label={t(`employmentStatus.${row.employmentStatus}`)} /> },
+          ...(canManage ? [{
+            key: 'manage',
+            header: t('common.edit'),
+            details: false,
+            render: (row) => manageable(row) ? (
+              <span className="flex flex-wrap gap-2">
+                <button type="button" className="rounded-lg bg-canvas px-2 py-1 text-xs font-semibold text-electric" onClick={(event) => { event.stopPropagation(); setEditing(row); }}>{t('common.edit')}</button>
+                <button type="button" className="rounded-lg bg-canvas px-2 py-1 text-xs font-semibold text-electric" onClick={(event) => { event.stopPropagation(); setPasswordTarget(row); }}>{t('employees.changePassword')}</button>
+                {row.id === user?.employee?.id ? null : (
+                  <button type="button" className="rounded-lg bg-canvas px-2 py-1 text-xs font-semibold text-danger" onClick={(event) => { event.stopPropagation(); setDeleteTarget(row); }}>{t('employees.remove')}</button>
+                )}
+              </span>
+            ) : '—',
+          }] : []),
           { key: 'phone', header: t('common.phone'), render: (row) => row.phone },
           { key: 'hire', header: t('employees.hireDate'), render: (row) => formatDate(row.hireDate, language) },
         ]}

@@ -5,7 +5,12 @@ const messageSchema = new mongoose.Schema(
     project: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', required: true, index: true },
     task: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', default: null, index: true },
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    body: { type: String, required: true, trim: true, maxlength: 2000 },
+    body: { type: String, default: '', trim: true, maxlength: 2000 },
+    image: {
+      key: { type: String },
+      mimeType: { type: String },
+      size: { type: Number },
+    },
   },
   { timestamps: true },
 );

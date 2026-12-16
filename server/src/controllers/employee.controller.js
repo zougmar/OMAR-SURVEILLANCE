@@ -16,6 +16,25 @@ export const create = asyncHandler(async (req, res) => {
   sendSuccess(res, employee, { status: 201 });
 });
 
+export const update = asyncHandler(async (req, res) => {
+  const employee = await employeeService.updateEmployee(req.user, req.scope, req.validated.params.id, req.validated.body);
+  sendSuccess(res, employee);
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const employee = await employeeService.resetEmployeePassword(
+    req.user,
+    req.scope,
+    req.validated.params.id,
+    req.validated.body.password,
+  );
+  sendSuccess(res, employee);
+});
+
+export const remove = asyncHandler(async (req, res) => {
+  sendSuccess(res, await employeeService.deleteEmployee(req.user, req.scope, req.validated.params.id));
+});
+
 export const updateRole = asyncHandler(async (req, res) => {
   const employee = await employeeService.updateEmployeeRole(
     req.user,

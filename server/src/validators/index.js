@@ -19,7 +19,9 @@ import {
   refreshSchema,
   requestSchema,
   resetPasswordSchema,
+  resetEmployeePasswordSchema,
   updateEmployeeRoleSchema,
+  updateEmployeeSchema,
   updatePreferencesSchema,
   messageSchema,
   projectStatusSchema,
@@ -45,6 +47,8 @@ export const monthRequest = requestSchema({ query: monthQuery });
 export const calendarDayRequest = requestSchema({ query: requiredDateQuery });
 export const createEmployeeRequest = requestSchema({ body: createEmployeeSchema });
 export const updateRoleRequest = requestSchema({ params: idParamSchema, body: updateEmployeeRoleSchema });
+export const updateEmployeeRequest = requestSchema({ params: idParamSchema, body: updateEmployeeSchema });
+export const resetEmployeePasswordRequest = requestSchema({ params: idParamSchema, body: resetEmployeePasswordSchema });
 export const createTeamRequest = requestSchema({ body: createTeamSchema });
 export const updateTeamRequest = requestSchema({ params: idParamSchema, body: createTeamSchema });
 export const createProjectRequest = requestSchema({ body: createProjectSchema });

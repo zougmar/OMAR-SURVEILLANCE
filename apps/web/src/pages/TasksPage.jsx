@@ -68,7 +68,7 @@ export function TasksPage() {
           details: false,
           render: (row) => (
             <div className="flex flex-wrap gap-2">
-              <DiscussionButton taskId={row.id} />
+              <DiscussionButton taskId={row.id} title={row.title} />
               <PhotoButton taskId={row.id} />
             </div>
           ),
