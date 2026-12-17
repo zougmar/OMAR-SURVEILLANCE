@@ -13,11 +13,11 @@ export async function emitTracking(event, employee, payload, actorUserId) {
   if (subjectUser) userIds.add(String(subjectUser._id));
   const watchers = await User.find({
     isActive: true,
-    role: { $in: [ROLES.MANAGER, ROLES.TEAM_LEADER] },
+    role: { $in: [ROLES.OWNER, ROLES.ADMIN, ROLES.MANAGER, ROLES.TEAM_LEADER] },
   }).select('_id role employee');
   for (const watcher of watchers) {
     const scope = await resolveScope(watcher);
     if (canSeeEmployee(scope, subjectId)) userIds.add(String(watcher._id));
   }
-  publish(event, payload, { userIds: [...userIds], includeLeadership: true });
+  publish(event, payload, { userIds: [...userIds], includeLeadership: false });
 }

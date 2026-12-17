@@ -12,6 +12,7 @@ import { useI18n } from '../../context/I18nContext';
 import { formatDate, formatTime, localDate } from '../../lib/format';
 import { DiscussionButton } from '../discussion/DiscussionButton';
 import { PhotoButton } from '../media/PhotoButton';
+import { NotificationFeed } from '../notifications/NotificationFeed';
 import { ShiftPresence } from '../attendance/ShiftPresence';
 import { ProjectQrButton } from '../projects/ProjectQrButton';
 import { dashboardApi, projectsApi, tasksApi, trackingApi } from '../../services/resources';
@@ -222,6 +223,8 @@ export function DashboardView() {
           </article>
         </div>
       </div>
+
+      {data.scope === 'company' ? <NotificationFeed /> : null}
 
       <article className="rounded-2xl bg-white p-5 shadow-card">
         <h2 className="text-base font-semibold text-ink">{t('dashboard.recentActivity')}</h2>
