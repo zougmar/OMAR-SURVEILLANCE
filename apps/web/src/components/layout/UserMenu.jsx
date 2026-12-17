@@ -4,10 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../../context/I18nContext';
 import { useAuth } from '../../hooks/useAuth';
 import { Avatar } from '../shared/Avatar';
+import { LanguageSwitcher } from '../shared/LanguageSwitcher';
+import { ThemeToggle } from '../shared/ThemeToggle';
 import { ConfirmDialog } from '../ui/Dialog';
 
 export function UserMenu() {
-  const { t } = useI18n();
+  const { t, setLanguage } = useI18n();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -33,7 +35,11 @@ export function UserMenu() {
         </span>
       </button>
       {open ? (
-        <div role="menu" className="absolute end-0 z-20 mt-2 w-52 rounded-xl bg-white p-1 shadow-card ring-1 ring-slate-100">
+        <div role="menu" className="fixed inset-x-3 top-[4.25rem] z-30 rounded-xl bg-white p-1 shadow-card ring-1 ring-slate-100 md:absolute md:inset-x-auto md:end-0 md:top-auto md:mt-2 md:w-60">
+          <div className="space-y-2 border-b border-slate-100 p-2 md:hidden">
+            <LanguageSwitcher className="w-full" onChange={setLanguage} />
+            <ThemeToggle labelled />
+          </div>
           <button type="button" role="menuitem" className="block w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-slate-50" onClick={() => { setOpen(false); navigate('/settings'); }}>
             {t('nav.settings')}
           </button>

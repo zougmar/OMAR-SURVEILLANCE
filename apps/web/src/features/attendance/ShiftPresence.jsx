@@ -159,7 +159,7 @@ export function ShiftPresence() {
       : t('attendance.statusNone');
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-card">
+    <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-base font-semibold text-ink">{t('attendance.title')}</h2>
@@ -170,10 +170,10 @@ export function ShiftPresence() {
           <p className="text-sm text-muted">{t('tracking.lastUpdate')}: {formatTime(point?.recordedAt, language)}</p>
           {record?.sharing ? <p className="mt-2 text-sm font-semibold text-success">{t('tracking.sharingOn')}</p> : <p className="mt-2 text-sm text-muted">{t('attendance.locationExplanation')}</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button busy={checkIn.isPending} onClick={() => { setMessage(''); setScanning(true); }}>{t('attendance.scanQr')}</Button>
-          <Button tone="secondary" busy={checkIn.isPending} onClick={() => checkIn.mutate(undefined)}>{t('attendance.checkIn')}</Button>
-          <Button tone="secondary" busy={checkOut.isPending} onClick={() => checkOut.mutate()} disabled={record?.attendanceStatus !== 'checked_in'}>{t('attendance.checkOut')}</Button>
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+          <Button className="w-full sm:w-auto" busy={checkIn.isPending} onClick={() => { setMessage(''); setScanning(true); }}>{t('attendance.scanQr')}</Button>
+          <Button className="w-full sm:w-auto" tone="secondary" busy={checkIn.isPending} onClick={() => checkIn.mutate(undefined)}>{t('attendance.checkIn')}</Button>
+          <Button className="w-full sm:w-auto" tone="secondary" busy={checkOut.isPending} onClick={() => checkOut.mutate()} disabled={record?.attendanceStatus !== 'checked_in'}>{t('attendance.checkOut')}</Button>
         </div>
       </div>
       {message ? <p className="mt-3 text-sm text-danger">{message}</p> : null}

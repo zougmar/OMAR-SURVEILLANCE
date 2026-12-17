@@ -42,7 +42,7 @@ export function Sidebar({ open, onClose }) {
       {open ? <button type="button" className="fixed inset-0 z-30 bg-navy/40 lg:hidden" aria-label={t('common.closeMenu')} onClick={onClose} /> : null}
       <aside
         className={cn(
-          'fixed inset-y-0 z-40 flex w-72 flex-col bg-navy text-white transition-transform lg:static lg:translate-x-0',
+          'fixed inset-y-0 z-40 flex w-[min(18rem,calc(100vw-2.5rem))] flex-col overflow-y-auto bg-navy text-white transition-transform lg:static lg:w-72 lg:translate-x-0',
           'start-0',
           open ? 'translate-x-0' : direction === 'rtl' ? 'translate-x-full' : '-translate-x-full',
         )}
@@ -73,7 +73,7 @@ export function Sidebar({ open, onClose }) {
             );
           })}
         </nav>
-        <p className="px-5 py-4 text-xs text-slate-400">{user ? t(`roles.${user.role}`) : null}</p>
+        <p className="px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-slate-400">{user ? t(`roles.${user.role}`) : null}</p>
       </aside>
     </>
   );

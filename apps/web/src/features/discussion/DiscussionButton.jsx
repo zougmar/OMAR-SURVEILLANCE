@@ -9,6 +9,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../hooks/useAuth';
 import { api } from '../../services/api';
 import { formatDate, formatTime } from '../../lib/format';
+import { readImageFile } from '../../lib/imageFile';
 import { projectsApi, tasksApi } from '../../services/resources';
 
 function ChatImage({ path }) {
@@ -84,23 +85,18 @@ export function DiscussionButton({ projectId, taskId, title }) {
     setFile(null);
   }
 
-  function chooseFile(event) {
+  async function chooseFile(event) {
     const next = event.target.files?.[0];
-    event.target.value = '';
     if (!next) return;
-    const type = next.type === 'image/jpg' || next.type === 'image/pjpeg' ? 'image/jpeg' : next.type;
-    const known = ['image/jpeg', 'image/png', 'image/webp'].includes(type);
-    if (next.type && !known) {
-      notify(t('errors.INVALID_FILE_TYPE'), 'danger');
-      return;
-    }
-    if (next.size > 5 * 1024 * 1024) {
-      notify(t('errors.FILE_TOO_LARGE'), 'danger');
+    const image = await readImageFile(next);
+    event.target.value = '';
+    if (!image?.file) {
+      notify(t(image?.error === 'size' ? 'errors.FILE_TOO_LARGE' : 'errors.INVALID_FILE_TYPE'), 'danger');
       return;
     }
     if (preview) URL.revokeObjectURL(preview);
-    setFile(next);
-    setPreview(URL.createObjectURL(next));
+    setFile(image.file);
+    setPreview(URL.createObjectURL(image.file));
   }
 
   const items = messages.data || [];

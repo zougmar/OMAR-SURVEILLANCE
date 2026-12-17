@@ -181,17 +181,18 @@ export const updateTaskSchema = z
   })
   .strict();
 
-export const workUpdateSchema = z
-  .object({
-    notes: z.string().trim().max(2000, 'string.max').optional().default(''),
-  })
-  .strict();
+const optionalText = (max) => z.preprocess(
+  (value) => (Array.isArray(value) ? value[0] : value),
+  z.string().trim().max(max, 'string.max').optional().default(''),
+);
 
-export const messageSchema = z
-  .object({
-    body: z.string().trim().max(2000, 'string.max').optional().default(''),
-  })
-  .strict();
+export const workUpdateSchema = z.object({
+  notes: optionalText(2000),
+});
+
+export const messageSchema = z.object({
+  body: optionalText(2000),
+});
 
 export const projectStatusSchema = z
   .object({

@@ -174,7 +174,7 @@ export function LiveTrackingPage() {
               <option value="none">{t('tracking.none')}</option>
             </select>
           </label>
-          <ul className="mt-4 max-h-[640px] space-y-2 overflow-auto">
+          <ul className="mt-4 max-h-72 space-y-2 overflow-auto xl:max-h-[640px]">
             {filtered.length === 0 ? <li className="text-sm text-muted">{t('tracking.noEmployees')}</li> : filtered.map((employee) => (
               <li key={employee.id}>
                 <button type="button" onClick={() => setSelectedId(employee.id)} className={`flex w-full items-start gap-3 rounded-xl px-2 py-2 text-start ${employee.id === selectedId ? 'bg-canvas' : 'hover:bg-canvas'}`}>
@@ -189,7 +189,7 @@ export function LiveTrackingPage() {
             ))}
           </ul>
         </aside>
-        <div className="relative z-0 h-[640px] overflow-hidden rounded-2xl shadow-card xl:h-[calc(100vh-14rem)]">
+        <div className="relative z-0 h-[min(24rem,70dvh)] overflow-hidden rounded-2xl shadow-card xl:h-[calc(100vh-14rem)]">
           <TrackingMap
             employees={filtered}
             selectedId={selectedId}

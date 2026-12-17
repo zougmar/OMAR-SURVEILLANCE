@@ -106,7 +106,7 @@ export function CalendarPage() {
         {!board.isLoading && !board.isError ? (
           <div className="grid grid-cols-7 gap-1 text-sm">
             {weekdays.map((label) => (
-              <div key={label} className="px-1 py-2 text-center text-xs font-semibold text-muted">{label}</div>
+              <div key={label} className="truncate px-0.5 py-2 text-center text-[10px] font-semibold text-muted sm:px-1 sm:text-xs">{label}</div>
             ))}
             {cells.map((date, index) => {
               if (!date) return <div key={`empty-${index}`} />;
@@ -117,11 +117,15 @@ export function CalendarPage() {
                   key={date}
                   type="button"
                   onClick={() => openDay(date)}
-                  className={`min-h-20 rounded-xl px-2 py-2 text-start ${active ? 'bg-electric text-white' : 'hover:bg-canvas'} ${date === today && !active ? 'ring-1 ring-electric' : ''}`}
+                  className={`min-h-12 rounded-lg px-1 py-1 text-start sm:min-h-20 sm:rounded-xl sm:px-2 sm:py-2 ${active ? 'bg-electric text-white' : 'hover:bg-canvas'} ${date === today && !active ? 'ring-1 ring-electric' : ''}`}
                 >
-                  <span className="block text-sm font-semibold">{Number(date.slice(-2))}</span>
-                  <span className={`mt-1 block text-[11px] ${active ? 'text-blue-100' : 'text-muted'}`}>{t('calendar.tasksDue', { count: summary?.tasks || 0 })}</span>
-                  <span className={`block text-[11px] ${active ? 'text-blue-100' : 'text-muted'}`}>{t('calendar.presentShort', { count: summary?.present || 0 })}</span>
+                  <span className="block text-center text-sm font-semibold sm:text-start">{Number(date.slice(-2))}</span>
+                  <span className="mt-1 flex justify-center gap-1 sm:hidden">
+                    {summary?.tasks ? <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-white' : 'bg-electric'}`} /> : null}
+                    {summary?.present ? <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-blue-100' : 'bg-success'}`} /> : null}
+                  </span>
+                  <span className={`mt-1 hidden text-[11px] sm:block ${active ? 'text-blue-100' : 'text-muted'}`}>{t('calendar.tasksDue', { count: summary?.tasks || 0 })}</span>
+                  <span className={`hidden text-[11px] sm:block ${active ? 'text-blue-100' : 'text-muted'}`}>{t('calendar.presentShort', { count: summary?.present || 0 })}</span>
                 </button>
               );
             })}

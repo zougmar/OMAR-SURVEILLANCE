@@ -83,7 +83,7 @@ export function NotificationBell() {
         ) : null}
       </button>
       {open ? (
-        <div className="absolute end-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white shadow-card">
+        <div className="fixed inset-x-3 top-[4.25rem] z-30 overflow-hidden rounded-2xl bg-white shadow-card sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
             <p className="text-sm font-semibold text-ink">{t('notifications.title')}</p>
             {unread > 0 ? (

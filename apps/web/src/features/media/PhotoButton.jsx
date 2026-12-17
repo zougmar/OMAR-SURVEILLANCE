@@ -1,9 +1,10 @@
 import { resolveErrorMessage } from '@omar/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '../../components/ui/Dialog';
 import { useI18n } from '../../context/I18nContext';
 import { useToast } from '../../context/ToastContext';
+import { readImageFile } from '../../lib/imageFile';
 import { api } from '../../services/api';
 import { projectsApi, tasksApi } from '../../services/resources';
 
@@ -33,6 +34,7 @@ export function PhotoButton({ projectId, taskId }) {
   const { t } = useI18n();
   const { notify } = useToast();
   const queryClient = useQueryClient();
+  const fileInput = useRef(null);
   const [open, setOpen] = useState(false);
   const target = taskId ? 'task' : 'project';
   const id = taskId || projectId;
@@ -63,19 +65,31 @@ export function PhotoButton({ projectId, taskId }) {
         {t('tasks.addPhoto')}
       </button>
       <Dialog open={open} title={t('tasks.addPhoto')} onClose={() => setOpen(false)}>
-        <label className="inline-flex cursor-pointer rounded-xl bg-electric px-3 py-2 text-sm font-semibold text-white">
+        <button
+          type="button"
+          className="rounded-xl bg-electric px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          disabled={upload.isPending}
+          onClick={() => fileInput.current?.click()}
+        >
           {upload.isPending ? t('common.loading') : t('tasks.addPhoto')}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) upload.mutate(file);
-              event.target.value = '';
-            }}
-          />
-        </label>
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          className="hidden"
+          onChange={async (event) => {
+            const next = event.target.files?.[0];
+            if (!next) return;
+            const image = await readImageFile(next);
+            event.target.value = '';
+            if (!image?.file) {
+              notify(t(image?.error === 'size' ? 'errors.FILE_TOO_LARGE' : 'errors.INVALID_FILE_TYPE'), 'danger');
+              return;
+            }
+            upload.mutate(image.file);
+          }}
+        />
         <div className="mt-4 flex flex-wrap gap-3">
           {(photos.data || []).filter((item) => item.image?.url).map((item) => (
             <StoredImage key={item.id} path={item.image.url} />

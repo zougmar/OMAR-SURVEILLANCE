@@ -17,7 +17,7 @@ export function AuthLayout() {
         <p className="text-sm text-slate-400">CCTV · Security · Networking · Maintenance</p>
       </section>
       <section className="flex flex-col px-4 py-6 sm:px-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="lg:hidden"><BrandMark /></div>
           <div className="flex items-center gap-2">
             <ThemeToggle />

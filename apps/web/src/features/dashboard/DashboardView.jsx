@@ -99,7 +99,7 @@ export function DashboardView() {
       {data.scope === 'self' && hasPermission(user?.role, PERMISSIONS.CHECK_IN_OUT) ? <ShiftPresence /> : null}
 
       {canTrack && tracking.data ? (
-        <Link to="/dashboard/live-tracking" className="grid gap-3 rounded-2xl bg-white p-4 shadow-card sm:grid-cols-5">
+        <Link to="/dashboard/live-tracking" className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 shadow-card sm:grid-cols-3 xl:grid-cols-5">
           {[
             [t('tracking.metricsCheckedIn'), tracking.data.summary.checkedIn],
             [t('tracking.metricsActive'), tracking.data.summary.trackingActive],

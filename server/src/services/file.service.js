@@ -63,8 +63,7 @@ async function openMessageImage(user, scope, message, key) {
 }
 
 export async function openWorkImage(user, scope, key) {
-  const filePath = resolveImagePath(key);
-  const update = await WorkUpdate.findOne({ 'image.key': key });
+  const update = await WorkUpdate.findOne({ 'image.key': key }).select('+image.data');
   if (!update) throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
   if (update.task) {
     const task = await Task.findById(update.task);
@@ -77,10 +76,14 @@ export async function openWorkImage(user, scope, key) {
       throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
     }
   }
+  if (update.image?.data?.length) {
+    return { buffer: update.image.data, mimeType: update.image.mimeType || mimeFor(key) };
+  }
+  const filePath = resolveImagePath(key);
   try {
     await fs.access(filePath);
   } catch {
     throw new ApiError(404, 'File not found', ERROR_CODES.NOT_FOUND);
   }
-  return { filePath, mimeType: update.image.mimeType || 'application/octet-stream' };
+  return { filePath, mimeType: update.image.mimeType || mimeFor(key) };
 }

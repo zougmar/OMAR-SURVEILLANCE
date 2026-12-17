@@ -50,15 +50,15 @@ export function catalogKeyPaths(catalog, prefix = '') {
 
 export function resolveErrorMessage(error, t) {
   const data = error?.response?.data;
-  const code = data?.code;
-  if (code) {
-    const translated = t(`errors.${code}`);
-    if (translated !== `errors.${code}`) return translated;
-  }
   const fieldMessage = data?.errors?.[0]?.message;
   if (fieldMessage) {
     const translated = t(`validation.${fieldMessage}`);
     if (translated !== `validation.${fieldMessage}`) return translated;
+  }
+  const code = data?.code;
+  if (code) {
+    const translated = t(`errors.${code}`);
+    if (translated !== `errors.${code}`) return translated;
   }
   if (!error?.response) return t('errors.NETWORK');
   return t('common.unexpectedError');

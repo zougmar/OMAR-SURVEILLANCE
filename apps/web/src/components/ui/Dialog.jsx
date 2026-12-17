@@ -21,14 +21,14 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
   if (!open) return null;
 
   return createPortal(
-    <div className={`fixed inset-0 ${layer} flex items-end justify-center p-4 sm:items-center`} onMouseDown={(event) => event.stopPropagation()}>
+    <div className={`fixed inset-0 ${layer} flex items-end justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4`} onMouseDown={(event) => event.stopPropagation()}>
       <button type="button" className="absolute inset-0 bg-navy/50" aria-label={t('common.close')} onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className={`relative z-10 flex w-full flex-col rounded-2xl bg-white p-6 shadow-card ${scroll ? 'max-h-[calc(100dvh-2rem)] overflow-y-auto' : 'h-[min(44rem,calc(100dvh-2rem))] overflow-hidden'} ${width} ${className}`}
+        className={`relative z-10 flex w-full max-w-full flex-col rounded-2xl bg-white p-4 shadow-card sm:p-6 ${scroll ? 'max-h-[calc(100dvh-1rem)] overflow-y-auto' : 'h-[min(44rem,calc(100dvh-1rem))] overflow-hidden'} ${width} ${className}`}
       >
         <div className="mb-5 flex shrink-0 items-start justify-between gap-4">
           <div>
@@ -40,7 +40,7 @@ export function Dialog({ open, title, description, onClose, children, footer, cl
           </button>
         </div>
         <div className={scroll ? '' : 'flex min-h-0 flex-1 flex-col'}>{children}</div>
-        {footer ? <div className="mt-6 flex shrink-0 justify-end gap-3">{footer}</div> : null}
+        {footer ? <div className="mt-6 flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">{footer}</div> : null}
       </div>
     </div>,
     document.body,

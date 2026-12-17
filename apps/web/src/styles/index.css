@@ -28,13 +28,41 @@ html,
 body,
 #root {
   min-height: 100%;
+  max-width: 100%;
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: rgb(var(--canvas));
   color: rgb(var(--ink));
   font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+#shift-qr-reader,
+#shift-qr-reader > div {
+  width: 100% !important;
+}
+
+#shift-qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: cover;
 }
 
 html[dir="rtl"] body {

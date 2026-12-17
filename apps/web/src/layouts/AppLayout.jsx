@@ -13,7 +13,7 @@ export function AppLayout() {
       <Sidebar open={open} onClose={() => setOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onMenu={() => setOpen(true)} />
-        <main id="main" className="flex-1 px-4 py-6 md:px-6">
+        <main id="main" className="min-w-0 flex-1 overflow-x-clip px-3 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-4 md:px-6 md:py-6">
           <Outlet />
         </main>
       </div>

@@ -56,10 +56,21 @@ export function refreshSession() {
   return refreshPromise;
 }
 
+function releaseMultipart(config) {
+  if (typeof FormData === 'undefined' || !(config?.data instanceof FormData) || !config.headers) return;
+  if (typeof config.headers.setContentType === 'function') {
+    config.headers.setContentType(false);
+    return;
+  }
+  delete config.headers['Content-Type'];
+  delete config.headers['content-type'];
+}
+
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
+  releaseMultipart(config);
   return config;
 });
 
@@ -75,7 +86,12 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         const session = await refreshSession();
-        original.headers = { ...original.headers, Authorization: `Bearer ${session.accessToken}` };
+        if (original.headers && typeof original.headers.set === 'function') {
+          original.headers.set('Authorization', `Bearer ${session.accessToken}`);
+        } else {
+          original.headers = { ...(original.headers || {}), Authorization: `Bearer ${session.accessToken}` };
+        }
+        releaseMultipart(original);
         return api(original);
       } catch (refreshError) {
         setAccessToken(null);

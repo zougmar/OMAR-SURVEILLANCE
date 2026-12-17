@@ -10,6 +10,7 @@ import { useI18n } from '../context/I18nContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../hooks/useAuth';
 import { ThemeToggle } from '../components/shared/ThemeToggle';
+import { readImageFile } from '../lib/imageFile';
 import { accountApi } from '../services/resources';
 
 export function SettingsPage() {
@@ -37,11 +38,16 @@ export function SettingsPage() {
 
   async function savePhoto(event) {
     const file = event.target.files?.[0];
-    event.target.value = '';
     if (!file) return;
+    const image = await readImageFile(file);
+    event.target.value = '';
+    if (!image?.file) {
+      notify(t(image?.error === 'size' ? 'errors.FILE_TOO_LARGE' : 'errors.INVALID_FILE_TYPE'), 'danger');
+      return;
+    }
     setPhotoBusy(true);
     try {
-      const next = await accountApi.uploadPhoto(file);
+      const next = await accountApi.uploadPhoto(image.file);
       applySession({ user: next });
       notify(t('settings.photoUpdated'), 'success');
     } catch (error) {

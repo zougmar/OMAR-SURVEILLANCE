@@ -76,7 +76,7 @@ export function ResourcePage({
           <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} onRow={setSelected} />
         ) : null}
         {meta?.totalPages > 1 ? (
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
+          <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span className="text-muted">{t('common.page', { page: meta.page, total: meta.totalPages })}</span>
             <div className="flex gap-2">
               <Button tone="secondary" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>{t('common.previous')}</Button>
@@ -91,9 +91,9 @@ export function ResourcePage({
           <>
             <dl className="grid gap-3 text-sm">
               {columns.filter((column) => column.details !== false).map((column) => (
-                <div key={column.key} className="grid grid-cols-3 gap-3">
+                <div key={column.key} className="grid gap-1 sm:grid-cols-3 sm:gap-3">
                   <dt className="text-muted">{column.header}</dt>
-                  <dd className="col-span-2 text-ink">{column.render ? column.render(selected) : selected[column.key] || '—'}</dd>
+                  <dd className="min-w-0 break-words text-ink sm:col-span-2">{column.render ? column.render(selected) : selected[column.key] || '—'}</dd>
                 </div>
               ))}
             </dl>

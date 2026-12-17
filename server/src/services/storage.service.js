@@ -21,37 +21,47 @@ function sniffedType(buffer) {
   return null;
 }
 
+function assertInsideUploadDir(destination) {
+  const relative = path.relative(uploadDir, destination);
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new ApiError(400, 'Invalid file path', ERROR_CODES.VALIDATION_ERROR);
+  }
+}
+
 export function prepareImage(file) {
   if (!file) return null;
-  const declared = file.mimetype === 'image/jpg' || file.mimetype === 'image/pjpeg' ? 'image/jpeg' : file.mimetype;
-  const mimeType = ALLOWED_IMAGE_TYPES.includes(declared) ? declared : sniffedType(file.buffer);
-  if (!mimeType) {
+  if (!file.buffer?.length) {
     throw new ApiError(400, 'Unsupported image type', ERROR_CODES.INVALID_FILE_TYPE);
   }
-  if (file.size > MAX_IMAGE_BYTES) {
+  const mimeType = sniffedType(file.buffer);
+  if (!mimeType || !ALLOWED_IMAGE_TYPES.includes(mimeType)) {
+    throw new ApiError(400, 'Unsupported image type', ERROR_CODES.INVALID_FILE_TYPE);
+  }
+  if (file.buffer.length > MAX_IMAGE_BYTES || file.size > MAX_IMAGE_BYTES) {
     throw new ApiError(400, 'Image exceeds 5MB', ERROR_CODES.FILE_TOO_LARGE);
   }
   const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
   const key = `${crypto.randomUUID()}.${extension}`;
-  return { key, mimeType, size: file.size, buffer: file.buffer };
+  return { key, mimeType, size: file.buffer.length, buffer: file.buffer };
 }
 
 export async function saveImage(file) {
   const prepared = prepareImage(file);
   if (!prepared) return null;
-  const { key } = prepared;
-  const destination = path.resolve(uploadDir, key);
-  if (!destination.startsWith(`${uploadDir}${path.sep}`)) {
-    throw new ApiError(400, 'Invalid file path', ERROR_CODES.VALIDATION_ERROR);
-  }
+  const destination = path.resolve(uploadDir, prepared.key);
+  assertInsideUploadDir(destination);
   try {
     await fs.mkdir(uploadDir, { recursive: true });
     await fs.writeFile(destination, prepared.buffer);
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(400, 'Image could not be saved', ERROR_CODES.VALIDATION_ERROR);
   }
-  return { key, mimeType: prepared.mimeType, size: prepared.size, data: prepared.buffer };
+  return {
+    key: prepared.key,
+    mimeType: prepared.mimeType,
+    size: prepared.size,
+    data: prepared.buffer,
+  };
 }
 
 export async function deleteImage(key) {
@@ -66,8 +76,6 @@ export async function deleteImage(key) {
 export function resolveImagePath(key) {
   assertSafeKey(key);
   const destination = path.resolve(uploadDir, key);
-  if (!destination.startsWith(`${uploadDir}${path.sep}`)) {
-    throw new ApiError(400, 'Invalid file path', ERROR_CODES.VALIDATION_ERROR);
-  }
+  assertInsideUploadDir(destination);
   return destination;
 }
