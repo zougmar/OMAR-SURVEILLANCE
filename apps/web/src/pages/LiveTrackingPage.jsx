@@ -135,10 +135,10 @@ export function LiveTrackingPage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink">{t('tracking.title')}</h1>
+          <h1 className="text-xl font-semibold text-ink sm:text-2xl">{t('tracking.title')}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">{t('tracking.subtitle')}</p>
         </div>
-        <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white" onClick={() => setFrameToken((value) => value + 1)}>
+        <button type="button" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white sm:w-auto" onClick={() => setFrameToken((value) => value + 1)}>
           <MapPinned size={16} />
           {t('tracking.centerAll')}
         </button>

@@ -143,13 +143,13 @@ export function DiscussionButton({ projectId, taskId, title }) {
                     {mine ? <span className="w-8 shrink-0" /> : (
                       <Avatar name={formatPersonName(message.author)} image={message.author?.profileImage} className="h-8 w-8 text-xs" />
                     )}
-                    <div className={`max-w-[75%] ${mine ? 'items-end' : 'items-start'} flex flex-col`}>
+                    <div className={`max-w-[85%] sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'} flex flex-col`}>
                       <p className={`mb-1 text-xs text-muted ${mine ? 'text-end' : ''}`}>
                         {mine ? t('discussion.you') : (formatPersonName(message.author) || '—')}
                         <span className="ms-2">{formatTime(message.createdAt, language)}</span>
                       </p>
                       <div className={`rounded-2xl px-3 py-2 text-sm shadow-sm ${mine ? 'rounded-ee-md bg-electric text-white' : 'rounded-es-md bg-white text-ink'}`}>
-                        {message.image?.url ? <ChatImage path={message.image.url} /> : null}
+                        {message.image?.url ? <div className="max-w-full overflow-hidden"><ChatImage path={message.image.url} /></div> : null}
                         {message.body ? <p className={message.image?.url ? 'mt-2 whitespace-pre-wrap' : 'whitespace-pre-wrap'}>{message.body}</p> : null}
                       </div>
                     </div>

@@ -41,7 +41,7 @@ export function LoginForm() {
       <Field label={t('common.password')} error={form.formState.errors.password}>
         <TextInput type={show ? 'text' : 'password'} autoComplete="current-password" error={form.formState.errors.password} {...form.register('password')} />
       </Field>
-      <button type="button" className="text-sm font-medium text-electric" onClick={() => setShow((value) => !value)}>
+      <button type="button" className="block text-start text-sm font-medium text-electric" onClick={() => setShow((value) => !value)}>
         {show ? t('auth.hidePassword') : t('auth.showPassword')}
       </button>
       <Button type="submit" className="w-full" busy={form.formState.isSubmitting}>{t('common.signIn')}</Button>

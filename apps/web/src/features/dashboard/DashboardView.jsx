@@ -81,10 +81,10 @@ export function DashboardView() {
   return (
     <section className="space-y-6">
       <div className="overflow-hidden rounded-3xl bg-navy text-white shadow-card">
-        <div className="flex flex-col gap-6 p-6 md:flex-row md:items-end md:justify-between md:p-8">
+        <div className="flex flex-col gap-6 p-4 sm:p-6 md:flex-row md:items-end md:justify-between md:p-8">
           <div>
             <p className="text-sm text-blue-100">{formatDay(data.date, language)}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
               {t('common.welcome')}{name ? `, ${name.split(' ')[0]}` : ''}
             </h1>
             <p className="mt-2 max-w-xl text-sm text-slate-300">{subtitle}</p>
@@ -271,9 +271,9 @@ function EmployeeBoard({ data }) {
   return (
     <section className="space-y-6">
       <div className="overflow-hidden rounded-3xl bg-navy text-white shadow-card">
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <p className="text-sm text-blue-100">{formatDay(data.date, language)}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
             {t('common.welcome')}{name ? `, ${name.split(' ')[0]}` : ''}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-300">{t('dashboard.personalSubtitle')}</p>
@@ -296,7 +296,7 @@ function EmployeeBoard({ data }) {
                     <p className="text-xs text-ink">{t('projects.teamLeader')}: {formatPersonName(project.teamLeader) || '—'}</p>
                   </div>
                   <select
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                    className="w-full max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs sm:w-auto"
                     value={project.status}
                     aria-label={t('common.status')}
                     onChange={(event) => projectStatus.mutate({ id: project.id, status: event.target.value })}
@@ -329,7 +329,7 @@ function EmployeeBoard({ data }) {
                     <p className="text-xs text-muted">{formatDate(task.dueDate, language)}</p>
                   </div>
                   <select
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                    className="w-full max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs sm:w-auto"
                     value={task.status}
                     aria-label={t('common.status')}
                     onChange={(event) => taskStatus.mutate({ id: task.id, status: event.target.value })}

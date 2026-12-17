@@ -50,7 +50,7 @@ export function ProjectsPage() {
           header: t('common.status'),
           render: (row) => canUpdateStatus ? (
             <select
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+              className="w-full max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs sm:w-auto"
               value={row.status}
               aria-label={t('common.status')}
               onClick={(event) => event.stopPropagation()}
